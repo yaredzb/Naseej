@@ -1,0 +1,27 @@
+from .models import Profile
+from .schemas import ProfileData
+
+
+def profile(db, user_id, data=None):
+    item = db.get(Profile, user_id)
+    if data:
+        item = db.merge(Profile(user_id=user_id, data=data.model_dump()))
+        db.commit()
+    return item.data if item else ProfileData().model_dump()
+
+
+def public(db, user_id):
+    d = profile(db, user_id)
+    return {
+        k: d[k]
+        for k in [
+            "display_name",
+            "location",
+            "business_name",
+            "craft",
+            "techniques",
+            "description",
+            "contact_links",
+        ]
+        if k in d["public_fields"]
+    }
