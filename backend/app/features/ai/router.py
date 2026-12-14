@@ -15,6 +15,7 @@ from .provider import get_provider
 
 class Message(BaseModel):
     message: str = Field(min_length=1, max_length=1500)
+    progress_step: int | None = Field(default=None, ge=0)
     project_id: int | None = None
     params: DesignParams | None = None
 
@@ -47,7 +48,11 @@ def reply(user: Current, db: Db, data: Message):
     )
     try:
         text, proposal = get_provider().respond(
-            data.message, params, p.progress_step if p else 0
+            data.message,
+            params,
+            data.progress_step
+            if data.progress_step is not None
+            else (p.progress_step if p else 0),
         )
     except ValidationError as exc:
         text, proposal = (

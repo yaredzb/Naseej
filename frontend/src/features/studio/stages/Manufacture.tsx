@@ -7,9 +7,11 @@ type Plan = {
   yarn: Record<string, { total_m: number }>;
 };
 export function Manufacture({
+  ask,
   project,
   update,
 }: {
+  ask: (text: string) => void;
   project: Project;
   update: (v: Partial<Project>) => void;
 }) {
@@ -61,6 +63,13 @@ export function Manufacture({
             Next step
           </button>
         </div>
+        <button
+          onClick={() =>
+            ask(step.rows ? "Explain row " + step.rows[0] : "Explain this step")
+          }
+        >
+          Ask about this step
+        </button>
         <small>YARN ESTIMATE</small>
         {Object.entries(yarn).map(([k, v]) => (
           <div key={k}>

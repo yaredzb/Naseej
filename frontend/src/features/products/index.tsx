@@ -180,11 +180,19 @@ export function PublicProduct({ slug }: { slug: string }) {
       ))}
       {p.story}
       <h2>Maker</h2>
-      {Object.entries(p.maker).map(([key, value]) => (
-        <div key={key}>
-          {key.replaceAll("_", " ")} · {value}
-        </div>
-      ))}
+      {Object.entries(p.maker).map(([key, value]) =>
+        key === "avatar_asset_id" ? (
+          <img key={key} width="96" alt="Maker" src={"/api/assets/" + value} />
+        ) : key === "contact_links" && /^https:\/\/[^\s]+$/.test(value) ? (
+          <a key={key} href={value} rel="noreferrer">
+            {value}
+          </a>
+        ) : (
+          <div key={key}>
+            {key.replaceAll("_", " ")} · {value}
+          </div>
+        ),
+      )}
       <Cloth p={p.params} />
       {p.params.width_cm} × {p.params.length_cm} cm · Yarn in{" "}
       {p.params.palette.join(", ")}

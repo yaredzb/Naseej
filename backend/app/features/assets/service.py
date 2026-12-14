@@ -48,3 +48,13 @@ def read(db, req, aid):
     if not a or (not a.published and a.owner_id != req.session.get("id")):
         raise HTTPException(404, "Image unavailable")
     return uploads / a.stored_name
+
+
+def avatar_visibility(db, user_id, aid, visible):
+    if aid is None:
+        return
+    a = db.get(Asset, aid)
+    if not a or a.owner_id != user_id or a.kind not in ("reference", "avatar"):
+        raise HTTPException(404, "Photo unavailable")
+    a.kind = "avatar"
+    a.published = visible

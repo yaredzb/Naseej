@@ -20,6 +20,7 @@ export function Workspace({ id }: { id: number }) {
   );
 }
 function Editor({ initial }: { initial: Project }) {
+  const [question, setQuestion] = useState("");
   const [assistant, toggle] = useState(false);
   const [useStore] = useState(() => projectStore(initial));
   const { project, undo, past, future, update, preview } = useStore();
@@ -32,7 +33,10 @@ function Editor({ initial }: { initial: Project }) {
       if (
         (e.metaKey || e.ctrlKey) &&
         e.key.toLowerCase() === "z" &&
-        !(e.target instanceof HTMLInputElement)
+        !(
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        )
       ) {
         e.preventDefault();
         undo(e.shiftKey);
@@ -114,7 +118,18 @@ function Editor({ initial }: { initial: Project }) {
             <Products projectId={project.id} save={save} />
           </>
         ) : project.stage === "manufacture" ? (
-          <Manufacture project={project} update={update} />
+          <Manufacture
+            ask={(text) => {
+              setQuestion(text);
+              toggle(true);
+              update({ stage: "design" });
+              requestAnimationFrame(() =>
+                document.querySelector("textarea")?.focus(),
+              );
+            }}
+            project={project}
+            update={update}
+          />
         ) : (
           <>
             <WeaveCanvas p={p} change={assistant ? undefined : change} />
@@ -135,6 +150,7 @@ function Editor({ initial }: { initial: Project }) {
               </div>
               {assistant ? (
                 <Assistant
+                  initial={question}
                   project={project}
                   preview={(preview) => useStore.setState({ preview })}
                   apply={change}
@@ -145,6 +161,29 @@ function Editor({ initial }: { initial: Project }) {
             </aside>
           </>
         )}
+      </div>
+      <div className="dock">
+        {["Canvas", "Properties", "Assistant", "Steps"].map((name, j) => (
+          <button
+            key={name}
+            onClick={() => {
+              if (j) {
+                toggle(j === 2);
+                useStore.setState({ preview: undefined });
+                update({ stage: j === 3 ? "manufacture" : "design" });
+              }
+              requestAnimationFrame(() =>
+                document
+                  .querySelector(
+                    j ? ".workspace aside:last-of-type" : ".viewport",
+                  )
+                  ?.scrollIntoView(),
+              );
+            }}
+          >
+            {name}
+          </button>
+        ))}
       </div>
     </main>
   );

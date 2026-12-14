@@ -23,11 +23,20 @@ export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
         onSubmit={async (e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
+          const file = form.get("avatar");
+          form.delete("avatar");
           try {
+            let avatar_asset_id = q.data.avatar_asset_id;
+            if (file instanceof File && file.size) {
+              const image = new FormData();
+              image.append("file", file);
+              avatar_asset_id = (await api("assets", image)).id;
+            }
             await api(
               "profile",
               {
                 ...q.data,
+                avatar_asset_id,
                 ...Object.fromEntries(form),
                 public_fields: onboard
                   ? q.data.public_fields
@@ -43,6 +52,39 @@ export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
           }
         }}
       >
+        {!onboard && (
+          <>
+            {q.data.avatar_asset_id && (
+              <img
+                width="100"
+                src={"/api/assets/" + q.data.avatar_asset_id}
+                alt="Current profile"
+              />
+            )}
+            <label>
+              Profile photo or logo
+              <input
+                name="avatar"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+              />
+            </label>
+            {biz && (
+              <label className="row">
+                <input
+                  type="checkbox"
+                  style={{ width: 18 }}
+                  name="public_fields"
+                  value="avatar_asset_id"
+                  defaultChecked={q.data.public_fields.includes(
+                    "avatar_asset_id",
+                  )}
+                />
+                Show photo on product pages
+              </label>
+            )}
+          </>
+        )}
         {keys.slice(0, onboard ? 2 : keys.length).map((k) => (
           <div key={k}>
             <label style={{ textTransform: "capitalize" }}>

@@ -357,3 +357,37 @@ nav {
     justify-content: center;
   }
 }
+.dock {
+  display: none;
+}
+.page,
+.stack,
+aside {
+  overflow-wrap: anywhere;
+}
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media screen and (max-width: 767px) {
+  .dock {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dock button {
+    flex: 1;
+    border: 0;
+    font-size: 13px;
+    padding: 10px 2px;
+  }
+  .workspace {
+    padding-bottom: 64px;
+  }
+  .workspace aside {
+    scroll-margin-top: 8px;
+  }
+}

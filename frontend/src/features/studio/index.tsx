@@ -1,10 +1,13 @@
 import { api, go, useData } from "../../shared/api/client";
 import { Cloth } from "../../shared/ui/Cloth";
-import { starter, type Project } from "../../shared/lib/weave";
+import { useState } from "react";
+import { generate, starter, type Project } from "../../shared/lib/weave";
 import { Import } from "../heritage";
 import { Assistant } from "../assistant";
 import { Plus } from "@phosphor-icons/react/dist/icons/Plus";
 export function Studio() {
+  const [layout, set] = useState("checks");
+  const template = generate({ ...starter, layout });
   const q = useData<Project[]>("projects");
   return (
     <main className="page">
@@ -14,11 +17,23 @@ export function Studio() {
           <h1>Start a new weave</h1>
           <div className="welcome">
             <div className="stack">
-              <Cloth />
+              <Cloth p={template} />
+              <label>
+                Starting pattern
+                <select value={layout} onChange={(e) => set(e.target.value)}>
+                  {["checks", "weft_stripes", "warp_stripes", "plain"].map(
+                    (k) => (
+                      <option key={k} value={k}>
+                        {k.replace("_", " ")}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
               <button
                 className="primary"
                 onClick={() =>
-                  api("projects", { name: "Untitled weave", params: starter })
+                  api("projects", { name: "Untitled weave", params: template })
                     .then((p) => go("/studio/" + p.id))
                     .catch(alert)
                 }

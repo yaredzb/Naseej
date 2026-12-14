@@ -27,6 +27,10 @@ for (const width of [375, 1366])
     await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByLabel("Jump to step")).toHaveValue("1");
+    await click("Ask about this step");
+    await click("Ask");
+    await expect(page.locator("form p")).toContainText("Thread");
+    await page.getByText("manufacture", { exact: true }).click();
     const buffer = await page.locator("canvas").screenshot();
     await page.getByText("publish", { exact: true }).click();
     await click("Reserve QR code");

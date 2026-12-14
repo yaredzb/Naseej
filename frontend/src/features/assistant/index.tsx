@@ -4,10 +4,12 @@ import type { Project, Params } from "../../shared/lib/weave";
 import { Cloth } from "../../shared/ui/Cloth";
 type Proposal = { new_params: Params; name: string };
 export function Assistant({
+  initial = "",
   project,
   preview,
   apply,
 }: {
+  initial?: string;
   project?: Project;
   preview?: (v?: Params) => void;
   apply?: (p: Params) => void;
@@ -31,6 +33,7 @@ export function Assistant({
           message,
           project_id: project?.id,
           params: project?.params,
+          progress_step: project?.progress_step,
         }),
       });
       if (!r.ok) throw Error((await r.json()).error.message);
@@ -76,6 +79,7 @@ export function Assistant({
           ? "Edit the design or ask about a row"
           : "Describe a new pattern"}
         <textarea
+          defaultValue={initial}
           required
           maxLength={1500}
           name="message"
