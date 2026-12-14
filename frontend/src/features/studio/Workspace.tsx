@@ -1,3 +1,4 @@
+import {draw} from '../../shared/ui/Cloth'
 import {Assistant} from '../assistant'
 import {Products} from '../products'
 import {Manufacture} from './stages/Manufacture'
@@ -21,9 +22,9 @@ function Editor({initial}:{initial:Project}){
  useEffect(()=>{function key(e:KeyboardEvent){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!(e.target instanceof HTMLInputElement)){e.preventDefault();undo(e.shiftKey)}}window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)},[undo])
  return <main>
  <div className="tools row"><input aria-label="Project name" maxLength={100} value={project.name} onChange={e=>update({name:e.target.value})}/>
- <button onClick={save}>{status}</button><button disabled={!past.length} onClick={()=>undo(false)}>Undo</button><button disabled={!future.length} onClick={()=>undo(true)}>Redo</button></div>
+ <button onClick={()=>{const link=document.createElement('a');link.download=project.name+'.png';link.href=draw(p).toDataURL();link.click()}}>Export PNG</button><button onClick={save}>{status}</button><button disabled={!past.length} onClick={()=>undo(false)}>Undo</button><button disabled={!future.length} onClick={()=>undo(true)}>Redo</button></div>
  <div className="row stages">{['design','manufacture',...(user.data?.account_type==='business'?['publish']:[])].map(k=><button key={k} aria-pressed={project.stage===k} onClick={()=>{useStore.setState({preview:undefined});update({stage:k})}}>{k}</button>)}</div><div className="workspace">
- <aside><small>PLAIN WEAVE</small><h2>{p.width_cm} × {p.length_cm} cm</h2><p>{p.warp_sequence.length} warp ends<br/>{p.weft_sequence.length} weft rows</p><a href="/studio">All projects</a></aside>
+ <aside><small>PLAIN WEAVE</small><h2>{p.width_cm} × {p.length_cm} cm</h2><p>{p.warp_sequence.length} warp ends<br/>{p.weft_sequence.length} weft rows</p><a href="/projects">All projects</a><h2>Threads</h2>{p.palette.map((k,i)=><p key={k}>{k}<br/>{p.warp_sequence.filter(n=>n===i).length} ends · {p.weft_sequence.filter(n=>n===i).length} rows</p>)}</aside>
  {project.stage==='publish'?<><WeaveCanvas p={p}/><Products projectId={project.id} save={save}/></>:project.stage==='manufacture'?<Manufacture project={project} update={update}/>:<><WeaveCanvas p={p} change={assistant?undefined:change}/>
  <aside><div className="row" style={{marginBottom:18}}><button aria-pressed={!assistant} onClick={()=>{toggle(false);useStore.setState({preview:undefined})}}>Properties</button><button aria-pressed={assistant} onClick={()=>toggle(true)}>Assistant</button></div>{assistant?<Assistant project={project} preview={preview=>useStore.setState({preview})} apply={change}/>:<Properties p={p} change={change}/>} </aside></>}
  </div></main>

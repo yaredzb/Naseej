@@ -1,6 +1,7 @@
 import { api, go, useData } from "../../shared/api/client";
 import { Cloth } from "../../shared/ui/Cloth";
 import { starter, type Project } from "../../shared/lib/weave";
+import {Import} from '../heritage'
 import {Assistant} from '../assistant'
 import { Plus } from "@phosphor-icons/react/dist/icons/Plus";
 export function Studio() {
@@ -8,7 +9,7 @@ export function Studio() {
   return (
     <main className="page">
       {location.pathname!=='/projects'&&<><small>WEAVING STUDIO</small>
-      <h1>Start a new weave</h1>
+      <h1>Start a new weave</h1><div className="welcome"><div className="stack"><Cloth/>
       <button
         className="primary"
         onClick={() =>
@@ -20,7 +21,7 @@ export function Studio() {
         <Plus />
         New project
       </button>
-      <div style={{maxWidth:550,marginTop:32}}><Assistant/></div></>}<h2>Recent projects</h2>
+      </div><div className="stack"><Assistant/><Import/><details><summary>Scan a product</summary>Open your phone camera and point it at the printed QR label. Follow the link to meet the maker and reuse the pattern.</details></div></div></>}<h2>Recent projects</h2>
       {q.error ? (
         <button onClick={() => q.refetch()}>Retry · {q.error.message}</button>
       ) : !q.data ? (
