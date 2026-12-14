@@ -2,15 +2,15 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-YARNS = dict(
-    black="#23201D",
-    madder="#A33A2C",
-    natural="#E6DCC8",
-    indigo="#2F4A6D",
-    saffron="#D19A33",
-    olive="#6B6E3A",
-    brown="#6A4A33",
-)
+YARNS = {
+    "black": "#23201D",
+    "madder": "#A33A2C",
+    "natural": "#E6DCC8",
+    "indigo": "#2F4A6D",
+    "saffron": "#D19A33",
+    "olive": "#6B6E3A",
+    "brown": "#6A4A33",
+}
 
 
 class Settings(BaseModel):

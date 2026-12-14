@@ -12,9 +12,14 @@ def steps(p):
 
     def add(kind, title, detail, rows=None, ends=None):
         out.append(
-            dict(
-                id=len(out), kind=kind, title=title, detail=detail, rows=rows, ends=ends
-            )
+            {
+                "id": len(out),
+                "kind": kind,
+                "title": title,
+                "detail": detail,
+                "rows": rows,
+                "ends": ends,
+            }
         )
 
     amounts = ", ".join(f"{v['total_m']} m {k}" for k, v in estimate(p).items())

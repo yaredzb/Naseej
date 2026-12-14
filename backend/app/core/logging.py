@@ -29,7 +29,7 @@ async def trace(req, call_next):
             response = failure(req, 403, "Missing request header")
         else:
             response = await call_next(req)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - sanitize unhandled request failures
         if os.getenv("SENTRY_DSN"):
             import sentry_sdk
 
@@ -45,14 +45,14 @@ async def trace(req, call_next):
         if status >= 400
         else logging.INFO,
         json.dumps(
-            dict(
-                request_id=req.state.rid,
-                method=req.method,
-                path=getattr(req.scope.get("route"), "path", "unknown"),
-                status=status,
-                duration_ms=round((time.monotonic() - start) * 1000),
-                user_id=req.scope.get("session", {}).get("id"),
-            )
+            {
+                "request_id": req.state.rid,
+                "method": req.method,
+                "path": getattr(req.scope.get("route"), "path", "unknown"),
+                "status": status,
+                "duration_ms": round((time.monotonic() - start) * 1000),
+                "user_id": req.scope.get("session", {}).get("id"),
+            }
         ),
     )
     return response

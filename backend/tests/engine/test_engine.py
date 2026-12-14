@@ -44,7 +44,7 @@ def test_contract():
                 assert c[r, col] == (
                     p.warp_sequence[col] if up[r, col] else p.weft_sequence[r]
                 )
-        cases.append(dict(params=p.model_dump(), matrix=c.tolist()))
+        cases.append({"params": p.model_dump(), "matrix": c.tolist()})
     path = Path(__file__).parents[1] / "fixtures/weave/cases.json"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -71,7 +71,7 @@ def test_images():
     assert (
         suggest(img)
         == suggest(img.copy())
-        == dict(palette=["madder"], stripe_widths=[24], layout="weft_stripes")
+        == {"palette": ["madder"], "stripe_widths": [24], "layout": "weft_stripes"}
     )
     assert (
         Image.open(BytesIO(render("https://example.org", "foo", "png"))).width >= 1024

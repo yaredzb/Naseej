@@ -18,10 +18,10 @@ def suggest(image):
         lab.shape[d] > 1 and np.linalg.norm(np.diff(lab, axis=d), axis=-1).mean() > 12
         for d in (0, 1)
     )
-    return dict(
-        palette=[list(YARNS)[i] for i in keys],
-        stripe_widths=[
+    return {
+        "palette": [list(YARNS)[i] for i in keys],
+        "stripe_widths": [
             max(1, round(float(24 * shares[i] / shares[keys].sum()))) for i in keys
         ],
-        layout="checks" if structured else "weft_stripes",
-    )
+        "layout": "checks" if structured else "weft_stripes",
+    }
