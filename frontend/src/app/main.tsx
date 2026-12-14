@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {Products,PublicProduct} from "../features/products"
+import {Profile,Settings,Legal} from '../features/profile'
 import { Auth } from "../features/auth";
 import {Workspace} from "../features/studio/Workspace"
 import { Studio } from "../features/studio";
@@ -18,17 +19,17 @@ function Private() {
           Naseej <span lang="ar">نسيج</span>
         </a>
         <nav>
-          <a href="/studio">Studio</a>
+          <a href="/studio">Studio</a><a href="/projects">Projects</a><a href="/profile">Profile</a><a href="/settings">Settings</a>
         {q.data.account_type==='business'&&<a href="/products">Products</a>}</nav>
         <button onClick={() => api("auth/logout", {}).then(() => go("/login"))}>
           Sign out
         </button>
       </header>
-      {path==='/products'?<Products/>:path.startsWith('/studio/')?<Workspace id={Number(path.split('/')[2])}/>:<Studio />}
+      {path==='/profile'||path==='/onboarding'?<Profile user={q.data} onboard={path==='/onboarding'}/>:path==='/settings'?<Settings/>:path==='/products'?<Products/>:path.startsWith('/studio/')?<Workspace id={Number(path.split('/')[2])}/>:<Studio />}
     </>
   );
 }
-function App() {if(path.startsWith('/p/'))return <PublicProduct slug={path.split('/')[2]}/>
+function App() {if(path==='/privacy'||path==='/terms')return <Legal privacy={path==='/privacy'}/>;if(path.startsWith('/p/'))return <PublicProduct slug={path.split('/')[2]}/>
   return ["/register", "/login"].includes(path) ? (
     <Auth register={path === "/register"} />
   ) : (

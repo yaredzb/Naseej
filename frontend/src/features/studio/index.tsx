@@ -7,7 +7,7 @@ export function Studio() {
   const q = useData<Project[]>("projects");
   return (
     <main className="page">
-      <small>WEAVING STUDIO</small>
+      {location.pathname!=='/projects'&&<><small>WEAVING STUDIO</small>
       <h1>Start a new weave</h1>
       <button
         className="primary"
@@ -20,7 +20,7 @@ export function Studio() {
         <Plus />
         New project
       </button>
-      <div style={{maxWidth:550,marginTop:32}}><Assistant/></div><h2>Recent projects</h2>
+      <div style={{maxWidth:550,marginTop:32}}><Assistant/></div></>}<h2>Recent projects</h2>
       {q.error ? (
         <button onClick={() => q.refetch()}>Retry · {q.error.message}</button>
       ) : !q.data ? (
@@ -30,10 +30,10 @@ export function Studio() {
       ) : (
         <div className="gallery">
           {q.data.map((p) => (
-            <a key={p.id} href={"/studio/" + p.id}>
+            <div key={p.id}><a key={p.id} href={"/studio/" + p.id}>
               <Cloth p={p.params} />
               {p.name} · {p.stage}
-            </a>
+            </a><div className="row"><button onClick={()=>api('projects/'+p.id+'/duplicate',{}).then(()=>q.refetch()).catch(alert)}>Duplicate</button><button onClick={()=>{if(confirm('Delete this project?'))api('projects/'+p.id,undefined,'DELETE').then(()=>q.refetch()).catch(alert)}}>Delete</button></div></div>
           ))}
         </div>
       )}

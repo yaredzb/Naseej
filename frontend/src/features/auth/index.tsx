@@ -14,7 +14,7 @@ export function Auth({ register }: { register: boolean }) {
               "auth/" + (register ? "register" : "login"),
               Object.fromEntries(new FormData(e.currentTarget)),
             );
-            go(register ? "/onboarding" : "/studio");
+            const back=sessionStorage.getItem('return');if(!register)sessionStorage.removeItem('return');go(register?'/onboarding':back?.startsWith('/p/')?back:'/studio')
           } catch (err) {
             set(String(err));
           }
@@ -52,7 +52,7 @@ export function Auth({ register }: { register: boolean }) {
         <a href={register ? "/login" : "/register"}>
           {register ? "Already registered? Sign in" : "Create an account"}
         </a>
-      </form>
+      <div><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></div></form>
     </main>
   );
 }
