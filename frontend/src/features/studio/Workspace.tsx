@@ -1,3 +1,4 @@
+import {Products} from '../products'
 import {Manufacture} from './stages/Manufacture'
 import {useEffect,useState} from 'react'
 import {useData} from '../../shared/api/client'
@@ -14,15 +15,15 @@ function Editor({initial}:{initial:Project}){
  const [useStore]=useState(()=>projectStore(initial))
  const {project,undo,past,future,update,preview}=useStore()
  const {status,save}=useSave(project)
- const p=preview??project.params
+ const user=useData('auth/me');const p=preview??project.params
  const change=(params:Params)=>update({params})
  useEffect(()=>{function key(e:KeyboardEvent){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!(e.target instanceof HTMLInputElement)){e.preventDefault();undo(e.shiftKey)}}window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)},[undo])
  return <main>
  <div className="tools row"><input aria-label="Project name" maxLength={100} value={project.name} onChange={e=>update({name:e.target.value})}/>
  <button onClick={save}>{status}</button><button disabled={!past.length} onClick={()=>undo(false)}>Undo</button><button disabled={!future.length} onClick={()=>undo(true)}>Redo</button></div>
- <div className="row stages">{['design','manufacture'].map(k=><button key={k} aria-pressed={project.stage===k} onClick={()=>update({stage:k})}>{k}</button>)}</div><div className="workspace">
+ <div className="row stages">{['design','manufacture',...(user.data?.account_type==='business'?['publish']:[])].map(k=><button key={k} aria-pressed={project.stage===k} onClick={()=>update({stage:k})}>{k}</button>)}</div><div className="workspace">
  <aside><small>PLAIN WEAVE</small><h2>{p.width_cm} × {p.length_cm} cm</h2><p>{p.warp_sequence.length} warp ends<br/>{p.weft_sequence.length} weft rows</p><a href="/studio">All projects</a></aside>
- {project.stage==='manufacture'?<Manufacture project={project} update={update}/>:<><WeaveCanvas p={p} change={change}/>
+ {project.stage==='publish'?<><WeaveCanvas p={p}/><Products projectId={project.id} save={save}/></>:project.stage==='manufacture'?<Manufacture project={project} update={update}/>:<><WeaveCanvas p={p} change={change}/>
  <aside><Properties p={p} change={change}/></aside></>}
  </div></main>
 }

@@ -4,10 +4,13 @@ from pathlib import Path
 from app.core import config
 from app.core.db import Base, engine
 from app.core.logging import failure, trace
+from app.features.assets.router import router as assets
 from app.features.auth.router import router as auth
 from app.features.design.router import router as design
+from app.features.products.router import router as products
 from app.features.profiles.router import router as profiles
 from app.features.projects.router import router as projects
+from app.features.public.router import router as public
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
@@ -40,7 +43,7 @@ async def invalid(req, exc):
     return failure(req, 422, f"{e['loc'][-1]}: {e['msg']}")
 
 
-for router in (auth, profiles, projects, design):
+for router in (products, assets, public, auth, profiles, projects, design):
     app.include_router(router, prefix="/api")
 
 
