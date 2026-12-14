@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Auth } from "../features/auth";
+import {Workspace} from "../features/studio/Workspace"
 import { Studio } from "../features/studio";
 import { api, go, useData, type User } from "../shared/api/client";
 import "../styles/tokens.css";
@@ -22,7 +23,7 @@ function Private() {
           Sign out
         </button>
       </header>
-      <Studio />
+      {path.startsWith('/studio/')?<Workspace id={Number(path.split('/')[2])}/>:<Studio />}
     </>
   );
 }

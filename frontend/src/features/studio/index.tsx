@@ -1,7 +1,7 @@
 import { api, go, useData } from "../../shared/api/client";
 import { Cloth } from "../../shared/ui/Cloth";
 import { starter, type Project } from "../../shared/lib/weave";
-import { Plus } from "@phosphor-icons/react";
+import { Plus } from "@phosphor-icons/react/dist/icons/Plus";
 export function Studio() {
   const q = useData<Project[]>("projects");
   return (
