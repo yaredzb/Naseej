@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: naseej
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm ci && npm run build
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /api/health
+    autoDeploy: false
+    disk:
+      name: naseej-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.7"
+      - key: NODE_VERSION
+        value: "22"
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BASE_URL
+        sync: false
+      - key: DATABASE_URL
+        value: sqlite:////var/data/naseej.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
