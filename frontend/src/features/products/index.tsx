@@ -1,4 +1,4 @@
-import { api, go, useData } from "../../shared/api/client";
+import { type Created, api, go, useData } from "../../shared/api/client";
 import { Cloth } from "../../shared/ui/Cloth";
 import type { Params } from "../../shared/lib/weave";
 type Product = {
@@ -34,13 +34,15 @@ export function Products({
           <a href="/studio">Start a design to reserve your first label</a>
         )}
         {q.data.map((v) => (
-          <p key={v.id}>
-            <a href={"/studio/" + v.project_id}>{v.name}</a> · {v.status} ·{" "}
+          <div className="product-row" key={v.id}>
+            <Cloth p={v.params} />
+            <a href={"/studio/" + v.project_id}>{v.name}</a>
+            <small>{v.status}</small>
             <a href={"/api/products/" + v.id + "/label"}>Print label</a>{" "}
             {v.status === "published" && (
               <a href={"/p/" + v.slug}>Public page</a>
             )}
-          </p>
+          </div>
         ))}
       </main>
     );
@@ -167,51 +169,87 @@ export function PublicProduct({ slug }: { slug: string }) {
       <div className="loading" />
     );
   return (
-    <main className="page stack">
-      <small>NASEEJ / PLAIN WEAVE</small>
-      <h1>{p.name}</h1>
-      {p.photos.map((id) => (
-        <img
-          key={id}
-          style={{ maxHeight: "65vh" }}
-          src={"/api/assets/" + id}
-          alt={p.name}
-        />
-      ))}
-      {p.story}
-      <h2>Maker</h2>
-      {Object.entries(p.maker).map(([key, value]) =>
-        key === "avatar_asset_id" ? (
-          <img key={key} width="96" alt="Maker" src={"/api/assets/" + value} />
-        ) : key === "contact_links" && /^https:\/\/[^\s]+$/.test(value) ? (
-          <a key={key} href={value} rel="noreferrer">
-            {value}
-          </a>
-        ) : (
-          <div key={key}>
-            {key.replaceAll("_", " ")} · {value}
-          </div>
-        ),
-      )}
-      <Cloth p={p.params} />
-      {p.params.width_cm} × {p.params.length_cm} cm · Yarn in{" "}
-      {p.params.palette.join(", ")}
-      <button
-        className="primary"
-        onClick={async () => {
-          try {
-            await api("auth/me");
-          } catch {
-            sessionStorage.setItem("return", location.pathname);
-            return go("/login");
-          }
-          api(path + "/copy", {})
-            .then((v) => go("/studio/" + v.id))
-            .catch(alert);
-        }}
-      >
-        Create a matching design
-      </button>
+    <main className="page product">
+      <div className="brand">
+        Naseej <span lang="ar">نسيج</span>
+      </div>
+      <article>
+        <div className="photos">
+          {p.photos.map((id, i) => (
+            <img
+              loading={i ? "lazy" : "eager"}
+              key={id}
+              src={"/api/assets/" + id}
+              alt={p.name + " · view " + (i + 1)}
+            />
+          ))}
+        </div>
+        <section>
+          <small>
+            Plain weave · {p.params.width_cm} × {p.params.length_cm} cm
+          </small>
+          <h1>{p.name}</h1>
+          {p.story && <p>{p.story}</p>}
+          {Object.keys(p.maker).length > 0 && (
+            <section className="maker">
+              <small>Maker</small>
+              {p.maker.avatar_asset_id && (
+                <img
+                  width="80"
+                  alt="Maker"
+                  src={"/api/assets/" + p.maker.avatar_asset_id}
+                />
+              )}
+              {(p.maker.business_name || p.maker.display_name) && (
+                <h2>{p.maker.business_name || p.maker.display_name}</h2>
+              )}
+              <p>
+                {[
+                  p.maker.business_name && p.maker.display_name,
+                  p.maker.location,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <p>
+                {[p.maker.craft, p.maker.techniques]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {p.maker.description && <p>{p.maker.description}</p>}
+              {p.maker.contact_links &&
+                (/^https:\/\/[^\s]+$/.test(p.maker.contact_links) ? (
+                  <a href={p.maker.contact_links} rel="noreferrer">
+                    Contact the maker
+                  </a>
+                ) : (
+                  <p>{p.maker.contact_links}</p>
+                ))}
+            </section>
+          )}
+          <section className="pattern">
+            <small>Pattern</small>
+            <Cloth p={p.params} />
+            <p>Yarn colours · {p.params.palette.join(", ")}</p>
+            <button
+              className="primary"
+              onClick={async () => {
+                try {
+                  await api("auth/me");
+                } catch {
+                  sessionStorage.setItem("return", location.pathname);
+                  return go("/login");
+                }
+                api<Created>(path + "/copy", {})
+                  .then((v) => go("/studio/" + v.id))
+                  .catch(alert);
+              }}
+            >
+              Create a matching design
+            </button>
+          </section>
+        </section>
+      </article>
     </main>
   );
 }

@@ -1,0 +1,437 @@
+@layer components {
+  .print,
+  .dock {
+    display: none;
+  }
+  .editor {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 68px);
+    min-height: 530px;
+    --panel: clamp(308px, 25vw, 368px);
+    --left: clamp(218px, 18vw, 264px);
+  }
+  .tools {
+    padding: 9px 2vw;
+    background: var(--surface);
+    border-bottom: var(--rule);
+    gap: 16px;
+  }
+  .tools button,
+  .viewport button,
+  .viewport select,
+  .viewport input {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 14px;
+  }
+  .rename {
+    display: flex;
+    align-items: center;
+    color: var(--ink-muted);
+    gap: 4px;
+    flex: 1;
+  }
+  .rename input {
+    color: var(--ink);
+    font-weight: 600;
+    background: transparent;
+    max-width: 440px;
+    border-color: transparent;
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  .rename input:hover {
+    border-color: var(--line);
+  }
+  .edits {
+    display: flex;
+    border-inline-start: var(--rule);
+    padding-inline-start: 12px;
+  }
+  .edits button,
+  .tools .save {
+    border: none;
+    background: none;
+  }
+  .tools .save {
+    color: var(--accent);
+    max-width: 32%;
+    overflow-wrap: anywhere;
+  }
+  .tools .save:disabled {
+    opacity: 1;
+    color: #506132;
+    font-weight: 400;
+  }
+  .tools .save svg {
+    font-size: 16px;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: var(--left) minmax(0, 1fr) var(--panel);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  .workspace aside {
+    padding: 20px;
+    background: var(--surface);
+    border-inline-start: var(--rule);
+    overflow: auto;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .workspace aside h2 {
+    font-size: 24px;
+    margin: 5px 0 8px;
+  }
+  .workspace aside p {
+    font-size: 14px;
+  }
+  .workspace aside progress {
+    margin-bottom: 8px;
+  }
+  .workspace .overview {
+    border-inline-start: none;
+    border-inline-end: var(--rule);
+    padding: 0;
+    font-size: 14px;
+  }
+  .overview > a,
+  .overview section {
+    padding: 20px;
+    border-block-end: var(--rule);
+    display: block;
+  }
+  .overview > a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .overview > a:hover {
+    background: var(--bg);
+    text-decoration: none;
+  }
+  .overview section:last-child {
+    border: 0;
+  }
+  .overview dl {
+    margin-top: 16px;
+  }
+  .overview dl div {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+  }
+  .overview dt,
+  .overview thead {
+    color: var(--ink-muted);
+  }
+  .overview dd,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  .overview table {
+    width: 100%;
+    margin-top: 12px;
+    text-align: end;
+    font-size: 13px;
+  }
+  .overview th,
+  .overview td {
+    text-align: end;
+    padding-block: 7px;
+    font-weight: 400;
+  }
+  .overview tr {
+    border-bottom: var(--rule);
+  }
+  .overview th:first-child {
+    text-align: start;
+    text-transform: capitalize;
+  }
+  .overview i {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-inline-end: 7px;
+    vertical-align: -2px;
+    border: 1px solid #0003;
+  }
+  .guide progress {
+    appearance: none;
+    height: 5px;
+  }
+  .guide progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  .guide progress::-webkit-progress-value {
+    background: var(--success);
+  }
+  .viewport {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .viewport .row {
+    justify-content: center;
+    padding: 12px 8px;
+    gap: 5px;
+  }
+  .viewport select,
+  .viewport input {
+    max-width: 104px;
+  }
+  .viewport .hint {
+    text-align: center;
+  }
+  .viewport button {
+    border: var(--rule);
+  }
+  .viewport canvas {
+    flex: 1;
+    width: 100%;
+    height: 0;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .workspace[data-preview] .viewport::after {
+    position: absolute;
+    content: "Preview";
+    bottom: 18px;
+    inset-inline-start: 18px;
+    background: var(--accent-2);
+    color: var(--surface);
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+  .tabs {
+    display: flex;
+    margin: -20px -20px 22px;
+    border-bottom: var(--rule);
+  }
+  .tabs button,
+  .stages button {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    min-height: 54px;
+    color: var(--ink-muted);
+    text-transform: capitalize;
+  }
+  .tabs [aria-pressed="true"] {
+    color: var(--accent-2);
+    border-bottom: 3px solid currentColor;
+    padding-block-end: 6px;
+  }
+  .properties {
+    gap: 14px;
+  }
+  .properties label {
+    font-size: 13px;
+  }
+  .properties input,
+  .properties select {
+    font-size: 14px;
+    padding: 7px 10px;
+    min-height: 38px;
+  }
+  .dimensions,
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dimensions label:last-child {
+    grid-column: 1/-1;
+  }
+  .swatches {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .swatches button {
+    font-size: 13px;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 7px;
+    text-transform: capitalize;
+    border-color: var(--line);
+    font-weight: 400;
+    min-height: 36px;
+  }
+  .swatches button[aria-pressed="true"] {
+    border-color: var(--accent-2);
+    background: var(--bg);
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+  .swatches button b {
+    margin-inline-start: auto;
+    font-size: 12px;
+  }
+  .stages {
+    order: 3;
+    justify-content: center;
+    border-top: var(--rule);
+    gap: 0;
+    background: var(--surface);
+  }
+  .stages button {
+    flex: 0 1 160px;
+    border-top: 3px solid transparent;
+    padding-block-start: 6px;
+  }
+  .stages [aria-pressed="true"] {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  @media (max-width: 1050px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) var(--panel);
+    }
+    .overview {
+      display: none;
+    }
+  }
+  @media (max-width: 840px) {
+    .editor {
+      height: calc(100dvh - 56px);
+    }
+  }
+  @media (max-width: 767px) {
+    .editor {
+      height: auto;
+    }
+    .tools {
+      gap: 4px;
+      padding: 6px 12px;
+    }
+    .tools button {
+      padding: 6px 8px;
+      min-height: 42px;
+    }
+    .tools .save {
+      max-width: 45%;
+      font-size: 13px;
+    }
+    .rename {
+      flex: 1;
+      min-width: 0;
+    }
+    .tools button[aria-label="Export PNG"] span {
+      display: none;
+    }
+    .tools .save {
+      max-width: 28%;
+    }
+    .workspace:has(.guide) .viewport {
+      height: 38dvh;
+      min-height: 260px;
+    }
+    .workspace .guide {
+      gap: 12px;
+    }
+    .workspace .guide h2 {
+      font-size: 21px;
+    }
+    .workspace .guide .row button {
+      flex: 1;
+    }
+    .workspace .tabs {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+    .edits {
+      border: none;
+      padding: 0;
+      margin-inline-end: auto;
+    }
+    .workspace {
+      display: block;
+      padding-block-end: 72px;
+    }
+    .stages {
+      order: 0;
+      border: 0;
+      border-bottom: var(--rule);
+    }
+    .stages button {
+      flex: 1 1 auto;
+      min-height: 46px;
+      font-size: 13px;
+      gap: 4px;
+      padding-inline: 5px;
+    }
+    .stages button svg {
+      font-size: 16px;
+    }
+    .viewport {
+      height: 52dvh;
+      min-height: 340px;
+    }
+    .viewport .row {
+      padding: 8px;
+    }
+    .viewport input,
+    .viewport select,
+    .properties input,
+    .properties select {
+      font-size: 16px;
+    }
+    .workspace aside {
+      border: 0;
+      border-top: var(--rule);
+      overflow: visible;
+    }
+    .properties input,
+    .properties select,
+    .swatches button,
+    .viewport button,
+    .viewport select {
+      min-height: 44px;
+    }
+    .dock {
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      background: var(--surface);
+      border-top: var(--rule);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 4;
+    }
+    .dock button {
+      border: 0;
+      flex: 1;
+      font-size: 13px;
+      padding-inline: 3px;
+      min-height: 50px;
+    }
+  }
+  @media print {
+    header,
+    .tools,
+    .stages,
+    .dock,
+    .workspace > *:not(.print) {
+      display: none;
+    }
+    .editor,
+    .workspace,
+    .print {
+      display: block;
+      height: auto;
+    }
+    .print p {
+      break-inside: avoid;
+    }
+  }
+}

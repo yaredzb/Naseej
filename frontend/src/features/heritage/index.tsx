@@ -1,5 +1,6 @@
+import { Image } from "@phosphor-icons/react/dist/icons/Image";
 import { useState } from "react";
-import { api, go } from "../../shared/api/client";
+import { type Created, type Reference, api, go } from "../../shared/api/client";
 import { generate, starter, type Params } from "../../shared/lib/weave";
 import { Cloth } from "../../shared/ui/Cloth";
 export function Import() {
@@ -11,7 +12,7 @@ export function Import() {
     try {
       const data = new FormData();
       data.append("file", file);
-      const { suggestion } = await api("assets", data);
+      const { suggestion } = await api<Reference>("assets", data);
       set(generate({ ...starter, ...suggestion }));
     } catch (e) {
       alert(e);
@@ -21,7 +22,10 @@ export function Import() {
   }
   return (
     <details>
-      <summary>Import or photograph a reference</summary>
+      <summary>
+        <Image />
+        Import or photograph a reference
+      </summary>
       <div className="stack">
         <p>
           Match the dominant colours to available yarn and preview a plain-weave
@@ -50,7 +54,7 @@ export function Import() {
             <Cloth p={params} />
             <button
               onClick={() =>
-                api("projects", { name: "Reference study", params })
+                api<Created>("projects", { name: "Reference study", params })
                   .then((v) => go("/studio/" + v.id))
                   .catch(alert)
               }

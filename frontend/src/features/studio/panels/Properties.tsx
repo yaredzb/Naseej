@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   generate,
   yarn,
@@ -11,6 +12,7 @@ export function Properties({
   p: Params;
   change: (p: Params) => void;
 }) {
+  const [notice, notify] = useState("");
   function reset(v: Partial<Params>) {
     if (
       (["warp_sequence", "weft_sequence"] as const).some((k) =>
@@ -18,13 +20,15 @@ export function Properties({
       ) &&
       !confirm("Regenerate threads? Manual colours will be lost.")
     )
-      return;
+      return false;
     change(generate({ ...p, ...v }));
+    notify("");
+    return true;
   }
   return (
-    <div className="stack" key={JSON.stringify(p)}>
+    <div className="stack properties">
       <small>YARN PALETTE</small>
-      <div className="row">
+      <div className="swatches">
         {(Object.keys(yarn) as Key[]).map((k) => {
           const chosen = p.palette.includes(k);
           return (
@@ -50,7 +54,7 @@ export function Properties({
                   border: "1px solid #0005",
                 }}
               />
-              {k} {chosen && p.palette.indexOf(k) + 1}
+              {k} {chosen && <b>{p.palette.indexOf(k) + 1}</b>}
             </button>
           );
         })}
@@ -63,7 +67,7 @@ export function Properties({
         >
           {["plain", "checks", "warp_stripes", "weft_stripes"].map((k) => (
             <option key={k} value={k}>
-              {k.replace("_", " ")}
+              {k[0].toUpperCase() + k.slice(1).replace("_", " ")}
             </option>
           ))}
         </select>
@@ -72,34 +76,68 @@ export function Properties({
         <label>
           Stripe widths in threads
           <input
+            key={p.stripe_widths.join(",")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
             defaultValue={p.stripe_widths.join(", ")}
             onBlur={(e) => {
               const a = e.target.value.split(",").map(Number);
-              if (a.every((n) => Number.isInteger(n) && n >= 1 && n <= 64))
-                reset({ stripe_widths: a });
-              else e.target.value = p.stripe_widths.join(", ");
+              if (
+                a.length > 480 ||
+                !a.every((n) => Number.isInteger(n) && n >= 1 && n <= 64)
+              )
+                notify(
+                  "Enter stripe widths from 1 to 64 separated by commas. The previous widths were restored.",
+                );
+              else if (
+                a.join() !== p.stripe_widths.join() &&
+                reset({ stripe_widths: a })
+              )
+                return;
+              e.target.value = p.stripe_widths.join(", ");
             }}
           />
         </label>
       )}
-      {(["width_cm", "length_cm", "threads_per_cm"] as const).map((k, j) => (
-        <label key={k}>
-          {["Width (cm)", "Length (cm)", "Threads per cm"][j]}
-          <input
-            type="number"
-            min={j === 2 ? 2 : 5}
-            max={[60, 120, 8][j]}
-            step="any"
-            required
-            defaultValue={p[k]}
-            onBlur={(e) => {
-              if (e.target.validity.valid && +e.target.value !== p[k])
-                reset({ [k]: +e.target.value });
-              else e.target.value = String(p[k]);
-            }}
-          />
-        </label>
-      ))}
+      <div className="dimensions">
+        {(["width_cm", "length_cm", "threads_per_cm"] as const).map((k, j) => (
+          <label key={k}>
+            {["Width (cm)", "Length (cm)", "Threads per cm"][j]}
+            <input
+              type="number"
+              min={j === 2 ? 2 : 5}
+              max={[60, 120, 8][j]}
+              step="any"
+              required
+              key={p[k]}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+              defaultValue={p[k]}
+              onBlur={(e) => {
+                if (!e.target.validity.valid)
+                  notify(
+                    "Enter a value from " +
+                      e.target.min +
+                      " to " +
+                      e.target.max +
+                      ". Restored " +
+                      p[k] +
+                      ".",
+                  );
+                else if (
+                  +e.target.value !== p[k] &&
+                  reset({ [k]: +e.target.value })
+                )
+                  return;
+                e.target.value = String(p[k]);
+              }}
+            />
+          </label>
+        ))}
+      </div>
+      {notice && <div role="alert">{notice}</div>}
     </div>
   );
 }

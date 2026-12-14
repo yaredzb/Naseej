@@ -3,7 +3,7 @@ import { api } from "../../../shared/api/client";
 import type { Project } from "../../../shared/lib/weave";
 import { WeaveCanvas } from "../canvas/WeaveCanvas";
 type Plan = {
-  steps: { title: string; detail: string; rows?: number[] }[];
+  steps: { title: string; detail: string; rows?: number[]; ends?: number[] }[];
   yarn: Record<string, { total_m: number }>;
 };
 export function Manufacture({
@@ -29,12 +29,16 @@ export function Manufacture({
     step = steps[n];
   return (
     <>
-      <WeaveCanvas p={params} rows={step.rows} />
-      <aside className="stack">
+      <WeaveCanvas p={params} rows={step.rows} ends={step.ends} />
+      <aside className="stack guide">
         <small>
           STEP {n + 1} OF {steps.length}
         </small>
-        <progress value={n + 1} max={steps.length} />
+        <progress
+          aria-label="Weaving progress"
+          value={n + 1}
+          max={steps.length}
+        />
         <select
           aria-label="Jump to step"
           value={n}

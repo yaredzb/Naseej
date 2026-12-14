@@ -1,6 +1,13 @@
-import { api, go, useData, type User } from "../../shared/api/client";
+import {
+  api,
+  go,
+  useData,
+  type User,
+  type ProfileData,
+  type Reference,
+} from "../../shared/api/client";
 export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
-  const q = useData("profile"),
+  const q = useData<ProfileData>("profile"),
     biz = user.account_type === "business";
   if (!q.data)
     return q.error ? (
@@ -8,11 +15,20 @@ export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
     ) : (
       <div className="loading" />
     );
-  const keys = [
+  const keys: Exclude<
+    keyof ProfileData,
+    "avatar_asset_id" | "public_fields"
+  >[] = [
     "display_name",
     ...(biz
-      ? ["business_name", "craft", "techniques", "description", "contact_links"]
-      : ["experience_level", "interests"]),
+      ? ([
+          "business_name",
+          "craft",
+          "techniques",
+          "description",
+          "contact_links",
+        ] as const)
+      : (["experience_level", "interests"] as const)),
     "location",
   ];
   return (
@@ -30,7 +46,7 @@ export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
             if (file instanceof File && file.size) {
               const image = new FormData();
               image.append("file", file);
-              avatar_asset_id = (await api("assets", image)).id;
+              avatar_asset_id = (await api<Reference>("assets", image)).id;
             }
             await api(
               "profile",
@@ -121,7 +137,7 @@ export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
   );
 }
 export function Settings() {
-  const q = useData("ai/status");
+  const q = useData<{ name: string }>("ai/status");
   return (
     <main className="page">
       <h1>Settings</h1>

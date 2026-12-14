@@ -1,9 +1,13 @@
-import { draw } from "../../shared/ui/Cloth";
+import { Toolbar } from "./panels/Toolbar";
+import { Overview } from "./panels/Overview";
+import { SquaresFour } from "@phosphor-icons/react/dist/icons/SquaresFour";
+import { ListNumbers } from "@phosphor-icons/react/dist/icons/ListNumbers";
+import { QrCode } from "@phosphor-icons/react/dist/icons/QrCode";
 import { Assistant } from "../assistant";
 import { Products } from "../products";
 import { Manufacture } from "./stages/Manufacture";
 import { useEffect, useState } from "react";
-import { useData } from "../../shared/api/client";
+import { useData, type User } from "../../shared/api/client";
 import type { Project, Params } from "../../shared/lib/weave";
 import { projectStore } from "./store/projectStore";
 import { useSave } from "./store/autosave";
@@ -25,12 +29,13 @@ function Editor({ initial }: { initial: Project }) {
   const [useStore] = useState(() => projectStore(initial));
   const { project, undo, past, future, update, preview } = useStore();
   const { status, save } = useSave(project);
-  const user = useData("auth/me");
+  const user = useData<User>("auth/me");
   const p = preview ?? project.params;
   const change = (params: Params) => update({ params });
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
+        !preview &&
         (e.metaKey || e.ctrlKey) &&
         e.key.toLowerCase() === "z" &&
         !(
@@ -44,35 +49,20 @@ function Editor({ initial }: { initial: Project }) {
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [undo]);
+  }, [undo, preview]);
   return (
-    <main>
-      <div className="tools row">
-        <input
-          aria-label="Project name"
-          maxLength={100}
-          value={project.name}
-          onChange={(e) => update({ name: e.target.value })}
-        />
-        <button
-          onClick={() => {
-            const link = document.createElement("a");
-            link.download = project.name + ".png";
-            link.href = draw(p).toDataURL();
-            link.click();
-          }}
-        >
-          Export PNG
-        </button>
-        <button onClick={save}>{status}</button>
-        <button disabled={!past.length} onClick={() => undo(false)}>
-          Undo
-        </button>
-        <button disabled={!future.length} onClick={() => undo(true)}>
-          Redo
-        </button>
-      </div>
-      <div className="row stages">
+    <main className="editor">
+      <Toolbar
+        project={project}
+        rename={(name) => update({ name })}
+        undo={undo}
+        back={!!past.length}
+        forward={!!future.length}
+        status={status}
+        save={save}
+        preview={!!preview}
+      />
+      <div className="row stages" role="group" aria-label="Project stage">
         {[
           "design",
           "manufacture",
@@ -86,32 +76,19 @@ function Editor({ initial }: { initial: Project }) {
               update({ stage: k });
             }}
           >
+            {k === "design" ? (
+              <SquaresFour />
+            ) : k === "manufacture" ? (
+              <ListNumbers />
+            ) : (
+              <QrCode />
+            )}
             {k}
           </button>
         ))}
       </div>
-      <div className="workspace">
-        <aside>
-          <small>PLAIN WEAVE</small>
-          <h2>
-            {p.width_cm} × {p.length_cm} cm
-          </h2>
-          <p>
-            {p.warp_sequence.length} warp ends
-            <br />
-            {p.weft_sequence.length} weft rows
-          </p>
-          <a href="/projects">All projects</a>
-          <h2>Threads</h2>
-          {p.palette.map((k, i) => (
-            <p key={k}>
-              {k}
-              <br />
-              {p.warp_sequence.filter((n) => n === i).length} ends ·{" "}
-              {p.weft_sequence.filter((n) => n === i).length} rows
-            </p>
-          ))}
-        </aside>
+      <div className="workspace" data-preview={preview ? "true" : undefined}>
+        <Overview p={p} />
         {project.stage === "publish" ? (
           <>
             <WeaveCanvas p={p} />
@@ -134,7 +111,7 @@ function Editor({ initial }: { initial: Project }) {
           <>
             <WeaveCanvas p={p} change={assistant ? undefined : change} />
             <aside>
-              <div className="row" style={{ marginBottom: 18 }}>
+              <div className="tabs">
                 <button
                   aria-pressed={!assistant}
                   onClick={() => {
@@ -162,7 +139,7 @@ function Editor({ initial }: { initial: Project }) {
           </>
         )}
       </div>
-      <div className="dock">
+      <div className="dock" role="group" aria-label="Jump to">
         {["Canvas", "Properties", "Assistant", "Steps"].map((name, j) => (
           <button
             key={name}

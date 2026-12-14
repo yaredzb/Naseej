@@ -5,13 +5,31 @@ for (const width of [375, 1366])
     const click = (name: string) =>
       page.getByRole("button", { name, exact: true }).first().click();
     await page.goto("http://127.0.0.1:8021/register");
+    await click("Next sample");
+    await expect(page.getByText("Indigo stripe")).toBeVisible();
     await page.getByLabel("Email").fill(Date.now() + "@example.org");
-    await page.getByLabel("Password").fill("example-password");
+    await page.getByLabel("Password", { exact: true }).fill("example-password");
     await page.locator("select").selectOption("business");
     await click("Create account");
     await page.getByLabel("Display name").fill("Browser test");
     await click("Enter studio");
+    await page.waitForURL("**/studio");
+    if (width < 768) {
+      await click("Menu");
+      await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("link", { name: "Products" })).toBeHidden();
+    }
     await click("New project");
+    await expect(page.getByLabel("Project name")).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.body.scrollWidth))
+      .toBe(width);
+    const size = page.getByLabel("Width (cm)");
+    await size.fill("70");
+    await size.press("Enter");
+    await expect(page.getByRole("alert")).toContainText("5 to 60");
+    await expect(size).toHaveValue("30");
     await click("Assistant");
     await page.locator("textarea").fill("red and black checks 40 by 60 cm");
     await click("Ask");

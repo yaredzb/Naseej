@@ -1,3 +1,7 @@
+import { useState, useRef } from "react";
+import { List } from "@phosphor-icons/react/dist/icons/List";
+import { X } from "@phosphor-icons/react/dist/icons/X";
+import { SignOut } from "@phosphor-icons/react/dist/icons/SignOut";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Products, PublicProduct } from "../features/products";
@@ -10,30 +14,101 @@ import { api, go, useData, type User } from "../shared/api/client";
 import "../styles/tokens.css";
 const path = location.pathname;
 function Private() {
+  const [open, setOpen] = useState(false),
+    menu = useRef<HTMLButtonElement>(null);
   const q = useData<User>("auth/me");
   if (q.isLoading) return <div className="loading" />;
+  if (!q.data && path === "/heritage")
+    return (
+      <>
+        <header>
+          <a className="brand" href="/studio">
+            Naseej
+          </a>
+          <a href="/login">Sign in</a>
+        </header>
+        <Heritage />
+      </>
+    );
   if (!q.data) return <Auth register={false} />;
   return (
     <>
-      <header>
+      <header
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && open) {
+            setOpen(false);
+            menu.current?.focus();
+          }
+        }}
+      >
         <a href="/studio" className="brand">
           Naseej <span lang="ar">نسيج</span>
         </a>
-        <nav>
-          <a href="/studio">Studio</a>
-          <a href="/projects">Projects</a>
-          <a href="/profile">Profile</a>
-          <a href="/heritage">Living Heritage</a>
-          <a href="/settings">Settings</a>
-          {q.data.account_type === "business" && (
-            <a href="/products">Products</a>
-          )}
-        </nav>
-        <button onClick={() => api("auth/logout", {}).then(() => go("/login"))}>
-          Sign out
+        <button
+          ref={menu}
+          className="menu"
+          aria-expanded={open}
+          aria-controls="navigation"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <List />} Menu
         </button>
+        <nav id="navigation" aria-label="Main" data-open={open}>
+          <a
+            aria-current={path.split("/")[1] === "studio" ? "page" : undefined}
+            href="/studio"
+          >
+            Studio
+          </a>
+          <a
+            aria-current={
+              path.split("/")[1] === "projects" ? "page" : undefined
+            }
+            href="/projects"
+          >
+            Projects
+          </a>
+          <a
+            aria-current={path.split("/")[1] === "profile" ? "page" : undefined}
+            href="/profile"
+          >
+            Profile
+          </a>
+          <a
+            aria-current={
+              path.split("/")[1] === "heritage" ? "page" : undefined
+            }
+            href="/heritage"
+          >
+            Living Heritage
+          </a>
+          <a
+            aria-current={
+              path.split("/")[1] === "settings" ? "page" : undefined
+            }
+            href="/settings"
+          >
+            Settings
+          </a>
+          {q.data.account_type === "business" && (
+            <a
+              aria-current={path === "/products" ? "page" : undefined}
+              href="/products"
+            >
+              Products
+            </a>
+          )}
+          <button
+            onClick={() => api("auth/logout", {}).then(() => go("/login"))}
+          >
+            <SignOut />
+            Sign out
+          </button>
+        </nav>
       </header>
-      {path === "/profile" || path === "/onboarding" ? (
+      {path === "/heritage" ? (
+        <Heritage />
+      ) : path === "/profile" || path === "/onboarding" ? (
         <Profile user={q.data} onboard={path === "/onboarding"} />
       ) : path === "/settings" ? (
         <Settings />
@@ -48,7 +123,6 @@ function Private() {
   );
 }
 function App() {
-  if (path === "/heritage") return <Heritage />;
   if (path === "/privacy" || path === "/terms")
     return <Legal privacy={path === "/privacy"} />;
   if (path.startsWith("/p/"))

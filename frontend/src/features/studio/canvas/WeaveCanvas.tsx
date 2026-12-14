@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useMemo } from "react";
+import { textile } from "../../../shared/ui/textile";
 import { draw } from "../../../shared/ui/Cloth";
 import type { Params } from "../../../shared/lib/weave";
 import { hit } from "./hitTest";
@@ -6,13 +7,22 @@ export function WeaveCanvas({
   p,
   change,
   rows,
+  ends,
 }: {
   p: Params;
   change?: (p: Params) => void;
   rows?: number[];
+  ends?: number[];
 }) {
   const el = useRef<HTMLCanvasElement>(null),
     src = useMemo(() => draw(p), [p]);
+  const fabric = useMemo(
+    () =>
+      p.warp_sequence.length * p.weft_sequence.length < 80000
+        ? textile(p)
+        : null,
+    [p],
+  );
   const [zoom, z] = useState(1),
     [tool, t] = useState("Pan"),
     [ink, i] = useState(0);
@@ -40,8 +50,9 @@ export function WeaveCanvas({
       view.current = { size, x, y };
       g.translate(x, y);
       g.scale(size, size);
-      g.drawImage(src, 0, 0);
-      if (size >= 8) {
+      g.imageSmoothingEnabled = !!fabric;
+      g.drawImage(fabric ?? src, 0, 0, src.width, src.height);
+      if (size >= 8 && !fabric) {
         g.fillStyle = "#24150845";
         for (
           let r = Math.max(0, Math.floor(-y / size));
@@ -56,10 +67,19 @@ export function WeaveCanvas({
             if ((j + r) % 2) g.fillRect(j, r, 1, 0.16);
             else g.fillRect(j, r, 0.16, 1);
       }
-      if (rows) {
-        g.lineWidth = 3 / size;
-        g.strokeStyle = "#fff";
-        g.strokeRect(0, rows[0] - 1, src.width, rows[1] - rows[0] + 1);
+      if (rows || ends) {
+        const x = ends ? ends[0] - 1 : 0,
+          y = rows ? rows[0] - 1 : 0,
+          w = ends ? ends[1] - x : src.width,
+          h = rows ? rows[1] - y : src.height;
+        g.fillStyle = "#2A252288";
+        g.beginPath();
+        g.rect(0, 0, src.width, src.height);
+        g.rect(x, y, w, h);
+        g.fill("evenodd");
+        g.strokeStyle = "#FAF6EE";
+        g.lineWidth = 1.5 / size;
+        g.strokeRect(x, y, w, h);
       }
     }
     const observer = new ResizeObserver(paint);
@@ -74,11 +94,11 @@ export function WeaveCanvas({
       observer.disconnect();
       c.removeEventListener("wheel", wheel);
     };
-  }, [src, offset, zoom, rows]);
+  }, [src, fabric, offset, zoom, rows, ends]);
   function apply(n: number, range: boolean) {
     const key = tool === "Warp" ? "warp_sequence" : "weft_sequence",
       seq = p[key].slice();
-    if (n < 0 || n >= seq.length) return;
+    if (!Number.isInteger(n) || n < 0 || n >= seq.length) return;
     const start = range ? last.current : n;
     seq.fill(
       Math.min(ink, p.palette.length - 1),
@@ -120,6 +140,7 @@ export function WeaveCanvas({
               <>
                 <select
                   aria-label="Thread colour"
+                  value={Math.min(ink, p.palette.length - 1)}
                   onChange={(e) => i(+e.target.value)}
                 >
                   {p.palette.map((k, n) => (
@@ -131,7 +152,9 @@ export function WeaveCanvas({
                 <input
                   aria-label="Thread number, Enter to apply"
                   type="number"
-                  placeholder="Thread"
+                  placeholder="Thread #"
+                  min={1}
+                  max={tool === "Warp" ? src.width : src.height}
                   onKeyDown={(e) => {
                     if (e.key === "Enter")
                       apply(+e.currentTarget.value - 1, e.shiftKey);
@@ -142,6 +165,11 @@ export function WeaveCanvas({
           </>
         )}
       </div>
+      {tool !== "Pan" && (
+        <span className="hint">
+          Select a {tool.toLowerCase()} thread. Shift selects a range.
+        </span>
+      )}
       <canvas
         ref={el}
         aria-label={

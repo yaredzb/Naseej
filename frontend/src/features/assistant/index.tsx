@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, go, headers } from "../../shared/api/client";
+import { type Created, api, go, headers } from "../../shared/api/client";
 import type { Project, Params } from "../../shared/lib/weave";
 import { Cloth } from "../../shared/ui/Cloth";
 type Proposal = { new_params: Params; name: string };
@@ -102,7 +102,7 @@ export function Assistant({
                   apply(params);
                   discard();
                 } else
-                  api("projects", { name: proposal.name, params })
+                  api<Created>("projects", { name: proposal.name, params })
                     .then((v) => go("/studio/" + v.id))
                     .catch(alert);
               }}

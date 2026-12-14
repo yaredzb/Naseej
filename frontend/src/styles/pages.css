@@ -1,0 +1,465 @@
+@layer components {
+  .auth {
+    display: grid;
+    grid-template-columns: 48% 52%;
+    background: var(--surface);
+    min-height: 100dvh;
+  }
+  .auth section {
+    width: min(72%, 410px);
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100dvh;
+    padding: clamp(24px, 5vh, 70px) 0;
+    gap: 36px;
+  }
+  .auth .brand {
+    font-size: 36px;
+  }
+  .auth h1 {
+    font-size: clamp(38px, 3.6vw, 56px);
+    margin: 0 0 12px;
+  }
+  .auth form {
+    gap: 19px;
+  }
+  .auth form p {
+    margin: 0 0 6px;
+  }
+  .auth input,
+  .auth select {
+    background: var(--bg);
+    min-height: 48px;
+  }
+  .password {
+    position: relative;
+  }
+  .password input {
+    margin-top: 6px;
+    padding-inline-end: 50px;
+  }
+  .password button {
+    position: absolute;
+    inset-inline-end: 2px;
+    bottom: 2px;
+    height: 44px;
+    border: 0;
+    background: none;
+  }
+  .auth .primary {
+    min-height: 50px;
+    justify-content: space-between;
+    padding-inline: 18px;
+    font-size: 16px;
+    margin-top: 4px;
+  }
+  .switch {
+    font-size: 14px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+  .switch a {
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .auth footer {
+    display: flex;
+    gap: 24px;
+    font-size: 13px;
+  }
+  .auth footer a {
+    color: var(--ink-muted);
+  }
+  .sample {
+    position: relative;
+    overflow: hidden;
+    background: var(--accent);
+  }
+  .sample canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sample figcaption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: absolute;
+    inset-inline-start: 6%;
+    bottom: 5%;
+    background: var(--surface);
+    padding: 14px 16px;
+  }
+  .sample strong {
+    font: 500 23px var(--serif);
+    display: block;
+    margin-inline-end: 32px;
+  }
+  .sample button {
+    padding: 8px;
+    background: none;
+    border-color: var(--line);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 4vw;
+    min-height: 68px;
+    background: var(--surface);
+    border-bottom: var(--rule);
+    padding-inline: 3vw;
+  }
+  .menu {
+    display: none;
+  }
+  header nav button {
+    margin-inline-start: auto;
+  }
+  header nav {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    gap: clamp(14px, 2vw, 32px);
+    align-self: stretch;
+  }
+  header nav a {
+    display: flex;
+    align-items: center;
+    color: var(--ink-muted);
+    font-size: 14px;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    padding-top: 3px;
+  }
+  header nav [aria-current] {
+    color: var(--accent);
+    font-weight: 600;
+    border-color: currentColor;
+  }
+  header button {
+    border: 0;
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+  .page {
+    max-width: 1250px;
+    padding: clamp(30px, 5vw, 70px) 5vw 80px;
+    margin: auto;
+    overflow-wrap: anywhere;
+  }
+  .page.stack {
+    max-width: 820px;
+  }
+  .page.stack h1,
+  .page.stack h2 {
+    margin-block: 0;
+  }
+  .page.stack img {
+    object-fit: contain;
+    max-width: 100%;
+  }
+  .page > form {
+    border-top: var(--rule);
+    padding-top: 26px;
+  }
+  .page > form .primary {
+    min-height: 48px;
+  }
+  .page > p + p {
+    margin-top: 18px;
+  }
+  .page > p:has(a) {
+    padding-block: 16px;
+    border-block-start: var(--rule);
+  }
+  .page > p a {
+    display: inline-block;
+    margin-inline-end: 8px;
+  }
+  .welcome {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 4vw;
+    align-items: start;
+    margin: 34px 0 48px;
+  }
+  .welcome .cloth {
+    height: clamp(250px, 25vw, 360px);
+  }
+  .welcome > div:first-child {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 16px;
+  }
+  .welcome figure {
+    grid-column: 1/-1;
+  }
+  .welcome figure figcaption {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-muted);
+    padding-block-start: 9px;
+  }
+  .welcome > div + div {
+    border-inline-start: var(--rule);
+    padding-inline-start: 4vw;
+    gap: 0;
+  }
+  .welcome form {
+    margin-bottom: 24px;
+  }
+  .welcome form > button {
+    justify-self: end;
+    min-width: 106px;
+  }
+  .welcome details {
+    padding: 16px 0;
+    border-top: var(--rule);
+    font-size: 14px;
+  }
+  .welcome details:last-child {
+    border-bottom: var(--rule);
+  }
+  .welcome summary {
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .welcome summary:after {
+    content: "+";
+    margin-inline-start: auto;
+    color: var(--accent);
+    font-size: 21px;
+    font-weight: 400;
+  }
+  .welcome details[open] summary:after {
+    content: "−";
+  }
+  .page > h2 {
+    padding-top: 22px;
+    border-top: var(--rule);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+    gap: 28px;
+  }
+  .gallery a {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .gallery .cloth {
+    margin-block-end: 12px;
+    height: 168px;
+  }
+  .gallery .row {
+    gap: 20px;
+  }
+  .gallery button {
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    padding-inline: 0;
+    font-weight: 400;
+  }
+  .gallery button:hover {
+    color: var(--accent);
+    background: none;
+  }
+  @media (max-width: 940px) {
+    header {
+      gap: 20px;
+      padding-inline: 18px;
+    }
+    header nav {
+      gap: 14px;
+    }
+    .auth section {
+      width: 84%;
+    }
+  }
+  @media (max-width: 840px) {
+    header {
+      gap: 0;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      min-height: 56px;
+    }
+    .menu {
+      display: inline-flex;
+    }
+    header nav {
+      display: none;
+    }
+    header nav[data-open="true"] {
+      flex-basis: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 16px;
+      border-top: var(--rule);
+      padding: 10px 0;
+    }
+    header nav button {
+      margin: 0;
+      padding: 0;
+      justify-content: flex-start;
+    }
+    header nav a {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 767px) {
+    .auth {
+      display: flex;
+      flex-direction: column;
+    }
+    .auth section {
+      width: min(88%, 440px);
+      min-height: 0;
+      gap: 24px;
+      flex: 1;
+      padding: 20px 0;
+    }
+    .auth form {
+      gap: 14px;
+    }
+    .auth .brand {
+      font-size: 29px;
+    }
+    .auth .sample {
+      order: -1;
+      height: clamp(96px, 16dvh, 156px);
+    }
+    .sample figcaption {
+      bottom: 10px;
+      inset-inline-start: auto;
+      inset-inline-end: 12px;
+      padding: 0 4px 0 12px;
+      gap: 0;
+    }
+    .sample strong {
+      font-size: 16px;
+      margin-inline-end: 12px;
+    }
+    .sample small {
+      display: none;
+    }
+    .sample button {
+      border: none;
+    }
+    .auth footer {
+      justify-content: center;
+    }
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin: 20px 0 30px;
+    }
+    .welcome > div {
+      width: 100%;
+    }
+    .welcome > div + div {
+      padding: 24px 0 0;
+      border: 0;
+      border-top: var(--rule);
+    }
+    .welcome .cloth {
+      height: 188px;
+    }
+    .welcome > div:first-child {
+      gap: 10px;
+    }
+    .page {
+      padding-inline: 20px;
+    }
+  }
+}
+
+@layer components {
+  .product {
+    padding-block-start: 28px;
+  }
+  .product article {
+    border-top: var(--rule);
+    padding-top: 36px;
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 5vw;
+  }
+  .product h1 {
+    font-size: clamp(36px, 4vw, 54px);
+  }
+  .product .photos img {
+    display: block;
+    width: 100%;
+    max-height: 80dvh;
+    object-fit: contain;
+    background: var(--surface);
+    margin-bottom: 20px;
+  }
+  .maker,
+  .pattern {
+    border-top: var(--rule);
+    padding-top: 18px;
+    margin-top: 26px;
+  }
+  .maker img {
+    float: inline-end;
+    margin-inline-start: 14px;
+  }
+  .maker h2 {
+    margin-top: 10px;
+  }
+  .pattern {
+    clear: both;
+  }
+  .pattern .cloth {
+    height: 130px;
+    margin-block-start: 14px;
+  }
+  .pattern button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+  }
+  .product-row {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding-block: 18px;
+    border-bottom: var(--rule);
+    flex-wrap: wrap;
+  }
+  .product-row .cloth {
+    width: 72px;
+    height: 72px;
+  }
+  .product-row a:first-of-type {
+    color: var(--ink);
+    font-weight: 600;
+    flex: 1;
+  }
+  @media (max-width: 767px) {
+    .product article {
+      display: block;
+      padding-top: 20px;
+    }
+    .product-row {
+      gap: 12px;
+    }
+    .product-row a:nth-of-type(2) {
+      flex-basis: 55%;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { textile } from "./textile";
 import { useEffect, useRef } from "react";
 import { colour, yarn, type Params, starter } from "../lib/weave";
 export function draw(p: Params) {
@@ -19,7 +20,10 @@ export function Cloth({ p = starter }: { p?: Params }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current!,
-      src = draw(p);
+      src =
+        p.warp_sequence.length * p.weft_sequence.length > 80000
+          ? draw(p)
+          : textile(p);
     el.width = src.width;
     el.height = src.height;
     el.getContext("2d")!.drawImage(src, 0, 0);
