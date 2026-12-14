@@ -1,4 +1,4 @@
-import {report} from '../../app/report'
+import { report } from "../../app/report";
 import { useQuery } from "@tanstack/react-query";
 export const headers = { "X-Requested-With": "naseej" };
 export async function api<T = any>(
@@ -15,7 +15,8 @@ export async function api<T = any>(
     body: file ? data : JSON.stringify(data),
   });
   const value = await res.json();
-  if(res.status>=500)report(value.error.request_id);if (!res.ok)
+  if (res.status >= 500) report(value.error.request_id);
+  if (!res.ok)
     throw new Error(
       value.error.message + " · " + value.error.request_id.slice(0, 8),
     );
