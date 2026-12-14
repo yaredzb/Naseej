@@ -1,0 +1,1 @@
+import {defineConfig} from 'vite';import tailwind from '@tailwindcss/vite';export default defineConfig({plugins:[tailwind()],server:{proxy:{'/api':'http://localhost:8000'}},build:{outDir:'../backend/app/static',emptyOutDir:true}})
