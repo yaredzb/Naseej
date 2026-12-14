@@ -4,6 +4,7 @@ from pathlib import Path
 from app.core import config
 from app.core.db import Base, engine
 from app.core.logging import failure, trace
+from app.features.ai.router import router as ai
 from app.features.assets.router import router as assets
 from app.features.auth.router import router as auth
 from app.features.design.router import router as design
@@ -43,7 +44,7 @@ async def invalid(req, exc):
     return failure(req, 422, f"{e['loc'][-1]}: {e['msg']}")
 
 
-for router in (products, assets, public, auth, profiles, projects, design):
+for router in (ai, products, assets, public, auth, profiles, projects, design):
     app.include_router(router, prefix="/api")
 
 

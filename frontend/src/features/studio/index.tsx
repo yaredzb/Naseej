@@ -1,6 +1,7 @@
 import { api, go, useData } from "../../shared/api/client";
 import { Cloth } from "../../shared/ui/Cloth";
 import { starter, type Project } from "../../shared/lib/weave";
+import {Assistant} from '../assistant'
 import { Plus } from "@phosphor-icons/react/dist/icons/Plus";
 export function Studio() {
   const q = useData<Project[]>("projects");
@@ -19,7 +20,7 @@ export function Studio() {
         <Plus />
         New project
       </button>
-      <h2>Recent projects</h2>
+      <div style={{maxWidth:550,marginTop:32}}><Assistant/></div><h2>Recent projects</h2>
       {q.error ? (
         <button onClick={() => q.refetch()}>Retry · {q.error.message}</button>
       ) : !q.data ? (
