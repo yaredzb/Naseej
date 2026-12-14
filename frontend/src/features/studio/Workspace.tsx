@@ -1,3 +1,4 @@
+import {Manufacture} from './stages/Manufacture'
 import {useEffect,useState} from 'react'
 import {useData} from '../../shared/api/client'
 import type {Project,Params} from '../../shared/lib/weave'
@@ -19,9 +20,9 @@ function Editor({initial}:{initial:Project}){
  return <main>
  <div className="tools row"><input aria-label="Project name" maxLength={100} value={project.name} onChange={e=>update({name:e.target.value})}/>
  <button onClick={save}>{status}</button><button disabled={!past.length} onClick={()=>undo(false)}>Undo</button><button disabled={!future.length} onClick={()=>undo(true)}>Redo</button></div>
- <div className="workspace">
+ <div className="row stages">{['design','manufacture'].map(k=><button key={k} aria-pressed={project.stage===k} onClick={()=>update({stage:k})}>{k}</button>)}</div><div className="workspace">
  <aside><small>PLAIN WEAVE</small><h2>{p.width_cm} × {p.length_cm} cm</h2><p>{p.warp_sequence.length} warp ends<br/>{p.weft_sequence.length} weft rows</p><a href="/studio">All projects</a></aside>
- <WeaveCanvas p={p} change={change}/>
- <aside><Properties p={p} change={change}/></aside>
+ {project.stage==='manufacture'?<Manufacture project={project} update={update}/>:<><WeaveCanvas p={p} change={change}/>
+ <aside><Properties p={p} change={change}/></aside></>}
  </div></main>
 }
