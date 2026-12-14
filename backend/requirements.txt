@@ -1,0 +1,15 @@
+fastapi==0.168.1
+uvicorn==0.57.0
+pydantic==2.14.4
+numpy==2.5.5
+Pillow==13.0.0
+qrcode==8.2
+SQLAlchemy==2.1.10
+passlib==1.9.6
+bcrypt==4.3.0
+itsdangerous==2.2.0
+python-multipart==0.0.34
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.7
+sentry-sdk==3.1.0

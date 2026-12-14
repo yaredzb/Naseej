@@ -1,0 +1,1 @@
+Parity fixtures are checked in. CI uses Python 3.14 and Node 22 for dependency compatibility. The plan specifies 3.11 and 20. Row numbers start at one and instructions describe the weft. No claim of textile scan validation.
