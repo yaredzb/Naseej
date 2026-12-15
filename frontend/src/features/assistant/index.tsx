@@ -1,3 +1,4 @@
+import { usePreferences } from "../../shared/preferences";
 import { useState } from "react";
 import { type Created, api, go, headers } from "../../shared/api/client";
 import type { Project, Params } from "../../shared/lib/weave";
@@ -14,6 +15,7 @@ export function Assistant({
   preview?: (v?: Params) => void;
   apply?: (p: Params) => void;
 }) {
+  const { streaming } = usePreferences();
   const [answer, set] = useState(""),
     [proposal, show] = useState<Proposal>(),
     [busy, wait] = useState(false);
@@ -50,7 +52,10 @@ export function Assistant({
             data = JSON.parse(raw);
           if (name === "event: token") {
             text += data.text;
-            if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            if (
+              streaming &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches
+            )
               set(text);
           }
           if (name === "event: proposal") {

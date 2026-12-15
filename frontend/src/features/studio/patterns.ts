@@ -122,7 +122,8 @@ export const colourways: Record<Pattern["colours"], Colourway[]> = {
 export function design(
   pattern: Pattern,
   palette: Key[],
-  size = { width_cm: 30, length_cm: 45 },
+  size: Pick<Params, "width_cm" | "length_cm"> &
+    Partial<Pick<Params, "threads_per_cm">> = { width_cm: 30, length_cm: 45 },
 ): Params {
   return generate({
     layout: pattern.layout,

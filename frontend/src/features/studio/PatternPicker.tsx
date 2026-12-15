@@ -1,3 +1,4 @@
+import { usePreferences } from "../../shared/preferences";
 import { Plus } from "@phosphor-icons/react/dist/icons/Plus";
 import { useMemo, useState } from "react";
 import { type Created, api, go } from "../../shared/api/client";
@@ -8,15 +9,26 @@ import { colourways, design, patterns } from "./patterns";
 const thumb = { width_cm: 16, length_cm: 16 };
 
 export function PatternPicker() {
-  const [id, setId] = useState(patterns[0].id);
+  const {
+    pattern: initial,
+    width_cm,
+    length_cm,
+    threads_per_cm,
+  } = usePreferences();
+  const [id, setId] = useState(initial);
   const [way, setWay] = useState(0);
   const [busy, setBusy] = useState(false);
-  const pattern = patterns.find((p) => p.id === id)!;
+  const pattern = patterns.find((p) => p.id === id) ?? patterns[0];
   const ways = colourways[pattern.colours];
   const colourway = ways[way % ways.length];
   const params = useMemo(
-    () => design(pattern, colourway.palette),
-    [pattern, colourway],
+    () =>
+      design(pattern, colourway.palette, {
+        width_cm,
+        length_cm,
+        threads_per_cm,
+      }),
+    [pattern, colourway, width_cm, length_cm, threads_per_cm],
   );
   const thumbs = useMemo(
     () =>

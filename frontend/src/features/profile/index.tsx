@@ -1,198 +1,262 @@
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { UserCircle } from "@phosphor-icons/react/dist/icons/UserCircle";
+import { Globe } from "@phosphor-icons/react/dist/icons/Globe";
 import {
   api,
-  go,
   useData,
+  go,
   type User,
   type ProfileData,
   type Reference,
 } from "../../shared/api/client";
+import { Account, photo } from "./Account";
+import { Visibility } from "./Visibility";
+import { Details } from "./Details";
+export { Legal } from "./Legal";
+export { Settings } from "./Settings";
+
 export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
-  const q = useData<ProfileData>("profile"),
-    biz = user.account_type === "business";
+  const q = useData<ProfileData>("profile");
   if (!q.data)
     return q.error ? (
-      <button onClick={() => q.refetch()}>Retry · {q.error.message}</button>
+      <main className="page">
+        <p role="alert">{q.error.message}</p>
+        <button onClick={() => q.refetch()}>Retry</button>
+      </main>
     ) : (
-      <div className="loading" />
+      <div className="loading" role="status" aria-label="Loading profile" />
     );
-  const keys: Exclude<
-    keyof ProfileData,
-    "avatar_asset_id" | "public_fields"
-  >[] = [
-    "display_name",
-    ...(biz
-      ? ([
-          "business_name",
-          "craft",
-          "techniques",
-          "description",
-          "contact_links",
-        ] as const)
-      : (["experience_level", "interests"] as const)),
-    "location",
-  ];
+  return <Editor user={user} onboard={onboard} initial={q.data} />;
+}
+function Editor({
+  user,
+  onboard,
+  initial,
+}: {
+  user: User;
+  onboard: boolean;
+  initial: ProfileData;
+}) {
+  const business = user.account_type === "business";
+  const cache = useQueryClient();
+  const [draft, setDraft] = useState(initial),
+    [base, setBase] = useState(initial);
+  const [file, setFile] = useState<File>(),
+    [url, setUrl] = useState<string>();
+  const [busy, wait] = useState(false),
+    [saved, mark] = useState(false),
+    [error, fail] = useState("");
+  const [privacy, select] = useState(
+    business && location.hash === "#visibility",
+  );
+  const [revision, refresh] = useState(0);
+  const picker = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!file) {
+      setUrl(undefined);
+      return;
+    }
+    const preview = URL.createObjectURL(file);
+    setUrl(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [file]);
+  const image = file ? url : photo(draft);
+  function edit(patch: Partial<ProfileData>) {
+    mark(false);
+    fail("");
+    setDraft((old) => ({ ...old, ...patch }));
+  }
+  function choose() {
+    picker.current?.click();
+  }
+  function upload(f?: File) {
+    if (!f) return;
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
+      f.size > 8388608
+    ) {
+      mark(false);
+      fail("Choose a JPEG, PNG or WebP up to 8 MB.");
+      return;
+    }
+    edit({});
+    setFile(f);
+  }
+  async function save() {
+    if (!draft.display_name.trim()) {
+      select(false);
+      fail("Enter a display name.");
+      return;
+    }
+    wait(true);
+    fail("");
+    try {
+      let avatar = draft.avatar_asset_id;
+      if (file) {
+        const body = new FormData();
+        body.append("file", file);
+        avatar = (await api<Reference>("assets", body)).id;
+      }
+      const value = await api<ProfileData>(
+        "profile",
+        {
+          ...draft,
+          display_name: draft.display_name.trim(),
+          avatar_asset_id: avatar,
+        },
+        "PUT",
+      );
+      cache.setQueryData(["profile"], value);
+      setBase(value);
+      setDraft(value);
+      setFile(undefined);
+      mark(true);
+      if (onboard) {
+        const back = sessionStorage.getItem("return");
+        sessionStorage.removeItem("return");
+        go(back?.startsWith("/p/") ? back : "/studio");
+      }
+    } catch (e) {
+      fail(
+        e instanceof Error
+          ? e.message
+          : "Unable to save your profile. Please try again.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  if (onboard)
+    return (
+      <main className="page setup">
+        <small>{user.account_type} account</small>
+        <h1>Set up your studio</h1>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+        >
+          <label>
+            Display name
+            <input
+              required
+              autoComplete="name"
+              maxLength={150}
+              value={draft.display_name}
+              onChange={(e) => edit({ display_name: e.target.value })}
+            />
+          </label>
+          {business ? (
+            <label>
+              Business name
+              <input
+                autoComplete="organization"
+                maxLength={150}
+                value={draft.business_name}
+                onChange={(e) => edit({ business_name: e.target.value })}
+              />
+            </label>
+          ) : (
+            <label>
+              Experience level
+              <select
+                value={draft.experience_level}
+                onChange={(e) => edit({ experience_level: e.target.value })}
+              >
+                <option value="">Choose your level</option>
+                <option>Beginner</option>
+                <option>Intermediate</option>
+                <option>Advanced</option>
+              </select>
+            </label>
+          )}
+          <p>
+            {business
+              ? "You can choose what customers see in your public profile."
+              : "Your learning interests and profile are private."}
+          </p>
+          {error && <div role="alert">{error}</div>}
+          <button className="primary" disabled={busy}>
+            Enter studio
+          </button>
+        </form>
+      </main>
+    );
   return (
-    <main className="page" style={{ maxWidth: 680 }}>
-      <small>{user.account_type.toUpperCase()} ACCOUNT</small>
-      <h1>{onboard ? "Set up your studio" : "Your profile"}</h1>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const form = new FormData(e.currentTarget);
-          const file = form.get("avatar");
-          form.delete("avatar");
-          try {
-            let avatar_asset_id = q.data.avatar_asset_id;
-            if (file instanceof File && file.size) {
-              const image = new FormData();
-              image.append("file", file);
-              avatar_asset_id = (await api<Reference>("assets", image)).id;
-            }
-            await api(
-              "profile",
-              {
-                ...q.data,
-                avatar_asset_id,
-                ...Object.fromEntries(form),
-                public_fields: onboard
-                  ? q.data.public_fields
-                  : form.getAll("public_fields"),
-              },
-              "PUT",
-            );
-            const back = sessionStorage.getItem("return");
-            sessionStorage.removeItem("return");
-            go(back?.startsWith("/p/") ? back : "/studio");
-          } catch (err) {
-            alert(err);
-          }
-        }}
-      >
-        {!onboard && (
+    <Account
+      profile={draft}
+      user={user}
+      image={image}
+      choosePhoto={choose}
+      busy={busy}
+      saved={saved}
+      error={error}
+      dirty={!!file || JSON.stringify(draft) !== JSON.stringify(base)}
+      save={save}
+      reset={() => {
+        refresh((r) => r + 1);
+        setFile(undefined);
+        setDraft(base);
+        fail("");
+        mark(false);
+      }}
+      links={
+        business ? (
           <>
-            {q.data.avatar_asset_id && (
-              <img
-                width="100"
-                src={"/api/assets/" + q.data.avatar_asset_id}
-                alt="Current profile"
-              />
-            )}
-            <label>
-              Profile photo or logo
-              <input
-                name="avatar"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-              />
-            </label>
-            {biz && (
-              <label className="row">
-                <input
-                  type="checkbox"
-                  style={{ width: 18 }}
-                  name="public_fields"
-                  value="avatar_asset_id"
-                  defaultChecked={q.data.public_fields.includes(
-                    "avatar_asset_id",
-                  )}
-                />
-                Show photo on product pages
-              </label>
-            )}
+            <button aria-pressed={!privacy} onClick={() => select(false)}>
+              <UserCircle />
+              Profile details
+            </button>
+            <button aria-pressed={privacy} onClick={() => select(true)}>
+              <Globe />
+              Public profile
+            </button>
           </>
-        )}
-        {keys.slice(0, onboard ? 2 : keys.length).map((k) => (
-          <div key={k}>
-            <label>
-              {k[0].toUpperCase() + k.slice(1).replaceAll("_", " ")}
-              <input
-                name={k}
-                defaultValue={q.data[k]}
-                required={k === "display_name"}
-                maxLength={k === "description" ? 1200 : 150}
-              />
-            </label>
-            {biz && !onboard && (
-              <label className="row">
-                <input
-                  style={{ width: 18 }}
-                  type="checkbox"
-                  name="public_fields"
-                  defaultChecked={q.data.public_fields.includes(k)}
-                  value={k}
-                />
-                Show on public product pages
-              </label>
-            )}
-          </div>
-        ))}
-        {onboard && (
-          <p>You can add more details and choose what to share in Profile.</p>
-        )}
-        <button className="primary">
-          {onboard ? "Enter studio" : "Save profile"}
-        </button>
-      </form>
-    </main>
-  );
-}
-export function Settings() {
-  const q = useData<{ name: string }>("ai/status");
-  return (
-    <main className="page">
-      <h1>Settings</h1>
-      <p>Language · English</p>
-      <p>Design tools · {q.data?.name || q.error?.message || "Loading…"}</p>
-      <p>
-        The built-in assistant recognises colours, sizes, stripes, checks and
-        row questions. It uses local rules on the server.
-      </p>
-      <a href="/terms">Terms of service</a> ·{" "}
-      <a href="/privacy">Privacy policy</a>
-    </main>
-  );
-}
-export function Legal({ privacy }: { privacy: boolean }) {
-  return (
-    <main className="page">
-      <small>DRAFT FOR TEAM REVIEW</small>
-      <h1>{privacy ? "Privacy policy" : "Terms of service"}</h1>
+        ) : null
+      }
+    >
+      <input
+        ref={picker}
+        hidden
+        type="file"
+        aria-label="Profile photo"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => {
+          upload(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
       {privacy ? (
-        <>
-          <p>
-            We store your email, hashed password, profile, projects,
-            manufacturing progress and uploads. A session cookie keeps you
-            signed in. The built-in assistant processes your prompt on our
-            server.
-          </p>
-          <p>
-            Publishing shares the product name, photos, pattern, story and
-            profile fields you select. Anyone with the link can copy the
-            pattern. Remove personal details from photos and stories before
-            publishing.
-          </p>
-          <p>
-            Request IDs and account IDs help us investigate failures. When
-            configured, Sentry receives error reports. To request deletion,
-            contact the Naseej team through your programme organiser with the
-            account email.
-          </p>
-        </>
+        <Visibility
+          data={draft}
+          image={image}
+          update={(keys) => edit({ public_fields: keys })}
+        />
       ) : (
-        <>
-          <p>
-            Only upload material you have permission to use. Publishing lets
-            visitors reuse the design. Keep your password private and respect
-            other makers’ work.
-          </p>
-          <p>
-            Yarn quantities are estimates. Check your loom and sample before
-            committing materials. Maker confirmation and QR labels do not
-            certify authenticity.
-          </p>
-        </>
+        <Details
+          key={revision}
+          data={draft}
+          edit={edit}
+          business={business}
+          image={image}
+          choose={choose}
+          privacy={() => {
+            select(true);
+            window.scrollTo(0, 0);
+          }}
+          remove={() => {
+            setFile(undefined);
+            edit({
+              avatar_asset_id: null,
+              public_fields: draft.public_fields.filter(
+                (k) => k !== "avatar_asset_id",
+              ),
+            });
+          }}
+        />
       )}
-      <a href="/">Return to Naseej</a>
-    </main>
+    </Account>
   );
 }

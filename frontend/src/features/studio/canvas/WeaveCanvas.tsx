@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useMemo } from "react";
+import { usePreferences } from "../../../shared/preferences";
 import { textile } from "../../../shared/ui/textile";
 import { draw } from "../../../shared/ui/Cloth";
 import type { Params } from "../../../shared/lib/weave";
@@ -16,12 +17,13 @@ export function WeaveCanvas({
 }) {
   const el = useRef<HTMLCanvasElement>(null),
     src = useMemo(() => draw(p), [p]);
+  const { texture } = usePreferences();
   const fabric = useMemo(
     () =>
-      p.warp_sequence.length * p.weft_sequence.length < 80000
+      texture && p.warp_sequence.length * p.weft_sequence.length < 80000
         ? textile(p)
         : null,
-    [p],
+    [p, texture],
   );
   const [zoom, z] = useState(1),
     [tool, t] = useState("Pan"),
@@ -52,7 +54,7 @@ export function WeaveCanvas({
       g.scale(size, size);
       g.imageSmoothingEnabled = !!fabric;
       g.drawImage(fabric ?? src, 0, 0, src.width, src.height);
-      if (size >= 8 && !fabric) {
+      if (texture && size >= 8 && !fabric) {
         g.fillStyle = "#24150845";
         for (
           let r = Math.max(0, Math.floor(-y / size));
@@ -94,7 +96,7 @@ export function WeaveCanvas({
       observer.disconnect();
       c.removeEventListener("wheel", wheel);
     };
-  }, [src, fabric, offset, zoom, rows, ends]);
+  }, [src, texture, fabric, offset, zoom, rows, ends]);
   function apply(n: number, range: boolean) {
     const key = tool === "Warp" ? "warp_sequence" : "weft_sequence",
       seq = p[key].slice();

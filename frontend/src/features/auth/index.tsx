@@ -31,9 +31,11 @@ export function Auth({ register }: { register: boolean }) {
               go(
                 register
                   ? "/onboarding"
-                  : back?.startsWith("/p/")
-                    ? back
-                    : "/studio",
+                  : ["/settings", "/profile"].includes(location.pathname)
+                    ? location.pathname + location.hash
+                    : back?.startsWith("/p/")
+                      ? back
+                      : "/studio",
               );
             } catch (err) {
               set(err instanceof Error ? err.message : "Please try again.");

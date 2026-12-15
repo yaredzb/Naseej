@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { usePreferences } from "../../../shared/preferences";
 import { api } from "../../../shared/api/client";
 import type { Project } from "../../../shared/lib/weave";
 export function useSave(project: Project) {
+  const { autosave_ms } = usePreferences();
   const saved = useRef(project),
     queue = useRef(Promise.resolve());
   const [status, set] = useState("Saved");
@@ -22,7 +24,7 @@ export function useSave(project: Project) {
   useEffect(() => {
     if (saved.current === project) return;
     set("Unsaved changes");
-    const id = setTimeout(save, 1500);
+    const id = setTimeout(save, autosave_ms);
     function warn(e: BeforeUnloadEvent) {
       if (saved.current !== project) e.preventDefault();
     }
@@ -31,6 +33,6 @@ export function useSave(project: Project) {
       clearTimeout(id);
       window.removeEventListener("beforeunload", warn);
     };
-  }, [project]);
+  }, [project, autosave_ms]);
   return { status, save };
 }

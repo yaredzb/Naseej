@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Products, PublicProduct } from "../features/products";
 import { Heritage } from "../features/heritage";
+import { PreferenceProvider } from "../shared/preferences";
 import { Profile, Settings, Legal } from "../features/profile";
 import { Auth } from "../features/auth";
 import { Workspace } from "../features/studio/Workspace";
@@ -106,19 +107,26 @@ function Private() {
           </button>
         </nav>
       </header>
-      {path === "/heritage" ? (
-        <Heritage />
-      ) : path === "/profile" || path === "/onboarding" ? (
-        <Profile user={q.data} onboard={path === "/onboarding"} />
-      ) : path === "/settings" ? (
-        <Settings />
-      ) : path === "/products" ? (
-        <Products />
-      ) : path.startsWith("/studio/") ? (
-        <Workspace id={Number(path.split("/")[2])} />
-      ) : (
-        <Studio />
-      )}
+      <PreferenceProvider
+        required={
+          ["/studio", "/settings", "/"].includes(path) ||
+          path.startsWith("/studio/")
+        }
+      >
+        {path === "/heritage" ? (
+          <Heritage />
+        ) : path === "/profile" || path === "/onboarding" ? (
+          <Profile user={q.data} onboard={path === "/onboarding"} />
+        ) : path === "/settings" ? (
+          <Settings user={q.data} />
+        ) : path === "/products" ? (
+          <Products />
+        ) : path.startsWith("/studio/") ? (
+          <Workspace id={Number(path.split("/")[2])} />
+        ) : (
+          <Studio />
+        )}
+      </PreferenceProvider>
     </>
   );
 }

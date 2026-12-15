@@ -5,6 +5,7 @@
 @import "./pages.css";
 @import "./editor.css";
 @import "./library.css";
+@import "./account.css";
 :root {
   --bg: #f3eee4;
   --surface: #faf6ee;

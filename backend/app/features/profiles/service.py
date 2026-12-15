@@ -1,7 +1,7 @@
 from app.features.assets.service import avatar_visibility
 
-from .models import Profile
-from .schemas import ProfileData
+from .models import Profile, StudioSettings
+from .schemas import Preferences, ProfileData
 
 
 def profile(db, user_id, data=None):
@@ -33,3 +33,12 @@ def public(db, user_id):
         ]
         if k in d["public_fields"] and d.get(k)
     }
+
+
+def preferences(db, user_id, data=None):
+    if data is not None:
+        db.merge(StudioSettings(user_id=user_id, data=data.model_dump()))
+        db.commit()
+        return data
+    row = db.get(StudioSettings, user_id)
+    return Preferences.model_validate(row.data) if row else Preferences()
