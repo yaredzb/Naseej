@@ -30,7 +30,11 @@ class BuiltIn:
                 None,
             )
         calls, p = plan(params, edits)
-        title = " and ".join(p.palette) + " " + p.layout.replace("_", " ")
+        title = (
+            " and ".join(p.palette)
+            + " "
+            + p.layout.replace("_", " ").replace("bands", "pattern")
+        )
         summary = f"{title.capitalize()}, {p.width_cm:g} × {p.length_cm:g} cm. Applying regenerates threads and resets progress."
         return summary, {
             "summary": summary,

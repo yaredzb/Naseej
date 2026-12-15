@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { BandEditor } from "./BandEditor";
+import { removeColour } from "./bands";
+import { Variations } from "./Variations";
+import { YarnGrid } from "./YarnGrid";
 import {
   generate,
+  MAX_COLOURS,
   yarn,
-  type Key,
   type Params,
 } from "../../../shared/lib/weave";
 export function Properties({
@@ -13,7 +17,7 @@ export function Properties({
   change: (p: Params) => void;
 }) {
   const [notice, notify] = useState("");
-  function reset(v: Partial<Params>) {
+  function apply(next: Params) {
     if (
       (["warp_sequence", "weft_sequence"] as const).some((k) =>
         generate(p)[k].some((v, i) => v !== p[k][i]),
@@ -21,85 +25,42 @@ export function Properties({
       !confirm("Regenerate threads? Manual colours will be lost.")
     )
       return false;
-    change(generate({ ...p, ...v }));
+    change(next);
     notify("");
     return true;
   }
+  const reset = (v: Partial<Params>) => apply(generate({ ...p, ...v }));
   return (
     <div className="stack properties">
-      <small>YARN PALETTE</small>
-      <div className="swatches">
-        {(Object.keys(yarn) as Key[]).map((k) => {
-          const chosen = p.palette.includes(k);
-          return (
-            <button
-              key={k}
-              disabled={
-                chosen ? p.palette.length === 1 : p.palette.length === 6
-              }
-              aria-pressed={chosen}
-              onClick={() =>
-                reset({
-                  palette: chosen
-                    ? p.palette.filter((a) => a !== k)
-                    : [...p.palette, k],
-                })
-              }
-            >
-              <span
-                style={{
-                  width: 16,
-                  height: 16,
-                  background: yarn[k],
-                  border: "1px solid #0005",
-                }}
-              />
-              {k} {chosen && <b>{p.palette.indexOf(k) + 1}</b>}
-            </button>
-          );
-        })}
+      <div className="palette-head">
+        <small>Colours</small>
+        <span>
+          {p.palette.length} of {MAX_COLOURS}
+        </span>
       </div>
-      <label>
-        Layout
-        <select
-          value={p.layout}
-          onChange={(e) => reset({ layout: e.target.value })}
-        >
-          {["plain", "checks", "warp_stripes", "weft_stripes"].map((k) => (
-            <option key={k} value={k}>
-              {k[0].toUpperCase() + k.slice(1).replace("_", " ")}
-            </option>
-          ))}
-        </select>
-      </label>
-      {p.layout !== "plain" && (
-        <label>
-          Stripe widths in threads
-          <input
-            key={p.stripe_widths.join(",")}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-            }}
-            defaultValue={p.stripe_widths.join(", ")}
-            onBlur={(e) => {
-              const a = e.target.value.split(",").map(Number);
-              if (
-                a.length > 480 ||
-                !a.every((n) => Number.isInteger(n) && n >= 1 && n <= 64)
-              )
-                notify(
-                  "Enter stripe widths from 1 to 64 separated by commas. The previous widths were restored.",
-                );
-              else if (
-                a.join() !== p.stripe_widths.join() &&
-                reset({ stripe_widths: a })
-              )
-                return;
-              e.target.value = p.stripe_widths.join(", ");
-            }}
-          />
-        </label>
-      )}
+      <ol className="palette-chips" aria-label="Colours in this design">
+        {p.palette.map((k) => (
+          <li key={k}>
+            <i style={{ background: yarn[k] }} />
+            {k}
+          </li>
+        ))}
+      </ol>
+      <YarnGrid
+        chosen={p.palette}
+        label={(k) => (p.palette.includes(k) ? "Remove " : "Add ") + k}
+        locked={(k) =>
+          p.palette.includes(k)
+            ? p.palette.length === 1
+            : p.palette.length === MAX_COLOURS
+        }
+        pick={(k) =>
+          p.palette.includes(k)
+            ? apply(removeColour(p, p.palette.indexOf(k)))
+            : reset({ palette: [...p.palette, k] })
+        }
+      />
+      <BandEditor p={p} apply={apply} />
       <div className="dimensions">
         {(["width_cm", "length_cm", "threads_per_cm"] as const).map((k, j) => (
           <label key={k}>
@@ -138,6 +99,7 @@ export function Properties({
         ))}
       </div>
       {notice && <div role="alert">{notice}</div>}
+      <Variations p={p} apply={apply} />
     </div>
   );
 }
