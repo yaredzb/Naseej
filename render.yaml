@@ -26,3 +26,5 @@ services:
         value: sqlite:////var/data/naseej.db
       - key: UPLOAD_DIR
         value: /var/data/uploads
+      - key: AI_PROVIDER
+        value: standin

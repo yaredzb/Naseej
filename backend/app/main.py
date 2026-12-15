@@ -4,6 +4,7 @@ from pathlib import Path
 from app.core import config
 from app.core.db import Base, engine
 from app.core.logging import failure, trace
+from app.features.ai.provider import get_provider
 from app.features.ai.router import router as ai
 from app.features.assets.router import router as assets
 from app.features.auth.router import router as auth
@@ -21,6 +22,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 @asynccontextmanager
 async def lifespan(app):
+    get_provider()  # fail at start-up, not on first use, if AI_PROVIDER is wrong
     config.uploads.mkdir(exist_ok=True, parents=True)
     Base.metadata.create_all(engine)
     yield

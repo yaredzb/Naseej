@@ -26,3 +26,16 @@ def test_assistant(client, design):
         < stream.index("event: done")
     )
     assert "37.5" in stream
+
+
+def test_provider_switch(monkeypatch):
+    import pytest
+
+    monkeypatch.setenv("AI_PROVIDER", "standin")
+    assert get_provider().name == "Built-in assistant"
+    for key, name in [("dgx", "DGX model"), ("gemini", "Gemini")]:
+        monkeypatch.setenv("AI_PROVIDER", key)
+        assert get_provider().name == name
+    monkeypatch.setenv("AI_PROVIDER", "unknown")
+    with pytest.raises(ValueError):
+        get_provider()
