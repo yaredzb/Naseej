@@ -51,7 +51,7 @@ export function Manufacture({
           ))}
         </select>
         <h2>{step.title}</h2>
-        {step.detail}
+        <p className="detail">{step.detail}</p>
         <div className="row">
           <button
             disabled={!n}

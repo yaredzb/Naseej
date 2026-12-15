@@ -4,6 +4,7 @@
 @import "@fontsource/ibm-plex-sans/latin-600.css";
 @import "./pages.css";
 @import "./editor.css";
+@import "./library.css";
 :root {
   --bg: #f3eee4;
   --surface: #faf6ee;

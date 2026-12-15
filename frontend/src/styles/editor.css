@@ -1,6 +1,5 @@
 @layer components {
-  .print,
-  .dock {
+  .print {
     display: none;
   }
   .editor {
@@ -33,6 +32,8 @@
     flex: 1;
   }
   .rename input {
+    text-overflow: ellipsis;
+    width: 100%;
     color: var(--ink);
     font-weight: 600;
     background: transparent;
@@ -160,6 +161,11 @@
     margin-inline-end: 7px;
     vertical-align: -2px;
     border: 1px solid #0003;
+  }
+  .guide .detail {
+    margin: 0;
+    color: var(--ink);
+    min-height: 6.2em;
   }
   .guide progress {
     appearance: none;
@@ -356,7 +362,21 @@
     }
     .workspace {
       display: block;
-      padding-block-end: 72px;
+    }
+    .tools .save [data-quiet] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .stages {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .workspace .tabs {
+      top: 47px;
     }
     .stages {
       order: 0;
@@ -398,29 +418,11 @@
     .viewport select {
       min-height: 44px;
     }
-    .dock {
-      display: flex;
-      position: fixed;
-      bottom: 0;
-      inset-inline: 0;
-      background: var(--surface);
-      border-top: var(--rule);
-      padding-bottom: env(safe-area-inset-bottom);
-      z-index: 4;
-    }
-    .dock button {
-      border: 0;
-      flex: 1;
-      font-size: 13px;
-      padding-inline: 3px;
-      min-height: 50px;
-    }
   }
   @media print {
     header,
     .tools,
     .stages,
-    .dock,
     .workspace > *:not(.print) {
       display: none;
     }

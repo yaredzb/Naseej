@@ -103,8 +103,8 @@ export function Profile({ user, onboard }: { user: User; onboard: boolean }) {
         )}
         {keys.slice(0, onboard ? 2 : keys.length).map((k) => (
           <div key={k}>
-            <label style={{ textTransform: "capitalize" }}>
-              {k.replaceAll("_", " ")}
+            <label>
+              {k[0].toUpperCase() + k.slice(1).replaceAll("_", " ")}
               <input
                 name={k}
                 defaultValue={q.data[k]}

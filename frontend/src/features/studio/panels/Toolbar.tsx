@@ -56,7 +56,7 @@ export function Toolbar({
         disabled={status === "Saved" || status === "Saving"}
       >
         {status === "Saved" && <Check />}
-        {status}
+        <span data-quiet={status === "Saved" ? "" : undefined}>{status}</span>
       </button>
       <div className="edits">
         <button

@@ -139,29 +139,6 @@ function Editor({ initial }: { initial: Project }) {
           </>
         )}
       </div>
-      <div className="dock" role="group" aria-label="Jump to">
-        {["Canvas", "Properties", "Assistant", "Steps"].map((name, j) => (
-          <button
-            key={name}
-            onClick={() => {
-              if (j) {
-                toggle(j === 2);
-                useStore.setState({ preview: undefined });
-                update({ stage: j === 3 ? "manufacture" : "design" });
-              }
-              requestAnimationFrame(() =>
-                document
-                  .querySelector(
-                    j ? ".workspace aside:last-of-type" : ".viewport",
-                  )
-                  ?.scrollIntoView(),
-              );
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
     </main>
   );
 }

@@ -247,34 +247,6 @@
     padding-top: 22px;
     border-top: var(--rule);
   }
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
-    gap: 28px;
-  }
-  .gallery a {
-    display: block;
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .gallery .cloth {
-    margin-block-end: 12px;
-    height: 168px;
-  }
-  .gallery .row {
-    gap: 20px;
-  }
-  .gallery button {
-    color: var(--ink-muted);
-    background: none;
-    border: none;
-    padding-inline: 0;
-    font-weight: 400;
-  }
-  .gallery button:hover {
-    color: var(--accent);
-    background: none;
-  }
   @media (max-width: 940px) {
     header {
       gap: 20px;
