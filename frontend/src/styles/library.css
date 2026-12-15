@@ -123,6 +123,10 @@
     padding: 32px 0;
     border-top: var(--rule);
   }
+  .recent .empty {
+    border-top: 0;
+    padding-top: 0;
+  }
   .empty p {
     margin-top: 0;
   }
@@ -279,6 +283,110 @@
     align-items: center;
     gap: 20px;
   }
+
+  .welcome > div.picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+  .picker figure {
+    margin: 0;
+  }
+  .welcome .picker figure .cloth {
+    height: clamp(200px, 19vw, 290px);
+  }
+  .picker figcaption strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .picker fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .picker legend {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 0;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .picker legend span {
+    font-weight: 400;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+  .patterns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .patterns button {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 0 0 2px;
+    border: 0;
+    background: none;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    text-align: start;
+  }
+  .welcome .patterns .cloth {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  .patterns button span {
+    justify-content: flex-start;
+  }
+  .patterns button:hover {
+    color: var(--ink);
+    background: none;
+  }
+  .patterns button[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .patterns button[aria-pressed="true"] .cloth {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .colourways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .colourways button {
+    display: flex;
+    gap: 0;
+    padding: 4px;
+    min-height: 0;
+    border-color: var(--line);
+    background: var(--surface);
+  }
+  .colourways i {
+    width: 18px;
+    height: 26px;
+  }
+  .colourways button[aria-pressed="true"] {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .picker > .primary {
+    justify-self: start;
+    min-height: 46px;
+    padding-inline: 18px;
+    gap: 8px;
+  }
   @media (max-width: 860px) {
     .lesson-body {
       grid-template-columns: 1fr;
@@ -289,6 +397,12 @@
     }
   }
   @media (max-width: 767px) {
+    .patterns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .picker > .primary {
+      justify-self: stretch;
+    }
     .projects-head {
       flex-wrap: wrap;
       align-items: start;

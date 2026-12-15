@@ -20,7 +20,7 @@ for (const width of [375, 1366])
       await page.keyboard.press("Escape");
       await expect(page.getByRole("link", { name: "Products" })).toBeHidden();
     }
-    await click("New project");
+    await click("Start with gingham");
     await expect(page.getByLabel("Project name")).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => document.body.scrollWidth))
